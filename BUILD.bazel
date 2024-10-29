@@ -1371,6 +1371,7 @@ ddk_headers(
         "sound/usb/pcm.h",
         "sound/usb/power.h",
         "sound/usb/usbaudio.h",
+        "//build/kernel/kleaf:user_ddk_unsafe_headers",
     ],
     # The list of include directories where source files can #include headers
     # from. In other words, these are the `-I` option to the C compiler.
