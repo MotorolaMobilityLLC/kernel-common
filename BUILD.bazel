@@ -855,10 +855,6 @@ pkg_install(
     destdir = "out/db845/dist",
 )
 
-load(":consolidate.bzl", "define_consolidate")
-
-define_consolidate()
-
 _ROCKPI4_MODULE_OUTS = [
     # keep sorted
     "drivers/block/virtio_blk.ko",
