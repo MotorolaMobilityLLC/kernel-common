@@ -260,27 +260,6 @@ Consider building @@//common:kernel_aarch64 with:
     visibility = ["//visibility:public"],
 )
 
-common_kernel(
-    name = "kernel_aarch64_interceptor",
-    outs = DEFAULT_GKI_OUTS,
-    arch = "arm64",
-    ddk_headers_archive = ":kernel_aarch64_ddk_headers_archive",
-    ddk_module_headers = [":all_headers_aarch64"],
-    defconfig = "arch/arm64/configs/gki_defconfig",
-    enable_interceptor = True,
-    extra_dist = [
-        ":test_mappings_zip",
-        ":tests_zip_arm64",
-    ],
-    gki_system_dlkm_modules = "android/gki_system_dlkm_modules_arm64",
-    kcflags = COMMON_KCFLAGS,
-    make_goals = _GKI_AARCH64_MAKE_GOALS,
-    makefile = ":Makefile",
-    module_implicit_outs = get_gki_modules_list("arm64") + get_kunit_modules_list("arm64"),
-    system_dlkm_extra_archive_files = [":generate_gki_module_info_arm64"],
-    visibility = ["//visibility:public"],
-)
-
 fail_rule(
     name = "kernel_x86_64_debug",
     message = """\
@@ -658,8 +637,8 @@ _DB845C_MODULE_OUTS = [
     "drivers/net/wireless/ath/ath11k/ath11k_pci.ko",
     "drivers/net/wireless/ath/ath12k/ath12k.ko",
     "drivers/nvmem/nvmem_qfprom.ko",
-    "drivers/pci/pwrctl/pci-pwrctl-core.ko",
-    "drivers/pci/pwrctl/pci-pwrctl-pwrseq.ko",
+    "drivers/pci/pwrctrl/pci-pwrctrl-core.ko",
+    "drivers/pci/pwrctrl/pci-pwrctrl-pwrseq.ko",
     "drivers/phy/qualcomm/phy-qcom-eusb2-repeater.ko",
     "drivers/phy/qualcomm/phy-qcom-qmp-combo.ko",
     "drivers/phy/qualcomm/phy-qcom-qmp-pcie.ko",
@@ -927,7 +906,6 @@ _ROCKPI4_MODULE_OUTS = [
     "drivers/char/hw_random/virtio-rng.ko",
     "drivers/clk/clk-rk808.ko",
     "drivers/cpufreq/cpufreq-dt.ko",
-    "drivers/cpufreq/cpufreq-dt-platdev.ko",
     "drivers/dma/pl330.ko",
     "drivers/gpu/drm/bridge/analogix/analogix_dp.ko",
     "drivers/gpu/drm/bridge/synopsys/dw-hdmi.ko",
@@ -1314,7 +1292,7 @@ kernel_build(
         "modules",
     ],
     makefile = ":Makefile",
-    post_defconfig_fragments = [":gki/aarch64/defconfig/allmodconfig"],
+    post_defconfig_fragments = ["arch/arm64/configs/allmodconfig.fragment"],
     visibility = ["//visibility:private"],
 )
 
@@ -1332,7 +1310,7 @@ kernel_build(
         "modules",
     ],
     makefile = ":Makefile",
-    post_defconfig_fragments = [":gki/x86_64/defconfig/allmodconfig"],
+    post_defconfig_fragments = ["arch/x86/configs/allmodconfig.fragment"],
     visibility = ["//visibility:private"],
 )
 
@@ -1360,7 +1338,7 @@ kernel_build(
         "modules",
     ],
     makefile = ":Makefile",
-    post_defconfig_fragments = [":gki/arm/defconfig/allmodconfig"],
+    post_defconfig_fragments = ["arch/arm/configs/allmodconfig.fragment"],
     visibility = ["//visibility:private"],
 )
 

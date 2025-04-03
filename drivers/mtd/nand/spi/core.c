@@ -337,7 +337,7 @@ static int spinand_ondie_ecc_finish_io_req(struct nand_device *nand,
 	return ret;
 }
 
-static struct nand_ecc_engine_ops spinand_ondie_ecc_engine_ops = {
+static const struct nand_ecc_engine_ops spinand_ondie_ecc_engine_ops = {
 	.init_ctx = spinand_ondie_ecc_init_ctx,
 	.cleanup_ctx = spinand_ondie_ecc_cleanup_ctx,
 	.prepare_io_req = spinand_ondie_ecc_prepare_io_req,
@@ -1213,6 +1213,8 @@ spinand_select_op_variant(struct spinand_device *spinand,
 			ret = spi_mem_adjust_op_size(spinand->spimem, &op);
 			if (ret)
 				break;
+
+			spi_mem_adjust_op_freq(spinand->spimem, &op);
 
 			if (!spi_mem_supports_op(spinand->spimem, &op))
 				break;
