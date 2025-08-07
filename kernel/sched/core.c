@@ -3423,10 +3423,11 @@ EXPORT_SYMBOL_GPL(set_task_cpu);
 
 static void __migrate_swap_task(struct task_struct *p, int cpu)
 {
+#ifdef CONFIG_NUMA_BALANCING
 	__schedstat_inc(p->stats.numa_task_swapped);
 	count_vm_numa_event(NUMA_TASK_SWAP);
 	count_memcg_event_mm(p->mm, NUMA_TASK_SWAP);
-
+#endif
 	if (task_on_rq_queued(p)) {
 		struct rq *src_rq, *dst_rq;
 		struct rq_flags srf, drf;
