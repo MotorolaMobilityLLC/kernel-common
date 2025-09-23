@@ -596,7 +596,7 @@ err:
 	else
 		result = 0;
 	if (total_read < PAGE_SIZE)
-		zero_user(page, total_read, PAGE_SIZE - total_read);
+		memzero_page(page, total_read, PAGE_SIZE - total_read);
 
 	if (result == 0)
 		SetPageUptodate(page);
@@ -1414,9 +1414,9 @@ static int dir_rename(struct inode *old_dir, struct dentry *old_dentry,
 		goto unlock_out;
 	}
 
-	rd.old_dir	= d_inode(backing_old_dir_dentry);
+	rd.old_parent	= backing_old_dir_dentry;
 	rd.old_dentry	= backing_old_dentry;
-	rd.new_dir	= d_inode(backing_new_dir_dentry);
+	rd.new_parent	= backing_new_dir_dentry;
 	rd.new_dentry	= backing_new_dentry;
 	rd.flags	= flags;
 	rd.old_mnt_idmap = &nop_mnt_idmap;
@@ -1815,7 +1815,7 @@ struct dentry *incfs_mount_fs(struct file_system_type *type, int flags,
 		return ERR_CAST(sb);
 
 	sb->s_op = &incfs_super_ops;
-	sb->s_d_op = &incfs_dentry_ops;
+	set_default_d_op(sb, &incfs_dentry_ops);
 	sb->s_flags |= S_NOATIME;
 	sb->s_magic = INCFS_MAGIC_NUMBER;
 	sb->s_time_gran = 1;

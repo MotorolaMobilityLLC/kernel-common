@@ -54,7 +54,7 @@ _COMMON_GKI_MODULES_LIST = [
     "drivers/virtio/virtio_pci_modern_dev.ko",
     "fs/netfs/netfs.ko",
     "kernel/kheaders.ko",
-    "lib/crc-ccitt.ko",
+    "lib/crc/crc-ccitt.ko",
     "lib/crypto/libarc4.ko",
     "mm/zsmalloc.ko",
     "net/6lowpan/6lowpan.ko",
@@ -201,6 +201,7 @@ _KUNIT_FRAMEWORK_MODULES = [
 # Modules defined by tools/testing/kunit/configs/android/kunit_defconfig
 _KUNIT_COMMON_MODULES_LIST = [
     # keep sorted
+    "drivers/android/tests/binder_alloc_kunit.ko",
     "drivers/base/regmap/regmap-kunit.ko",
     "drivers/base/regmap/regmap-ram.ko",
     "drivers/base/regmap/regmap-raw-ram.ko",
@@ -208,7 +209,7 @@ _KUNIT_COMMON_MODULES_LIST = [
     "drivers/iio/test/iio-test-format.ko",
     "drivers/input/tests/input_test.ko",
     "drivers/of/of_kunit_helpers.ko",
-    "drivers/rtc/lib_test.ko",
+    "drivers/rtc/test_rtc_lib.ko",
     "fs/ext4/ext4-inode-test.ko",
     "fs/fat/fat_test.ko",
     "kernel/time/time_test.ko",
@@ -295,9 +296,31 @@ def get_kunit_modules_superset(arch = None, map_each = None):
 
 _COMMON_UNPROTECTED_MODULES_LIST = []
 
+# buildifier: disable=unused-variable
+def get_gki_unprotected_modules_list(arch = None):
+    return _COMMON_UNPROTECTED_MODULES_LIST
+
 # buildifier: disable=unnamed-macro
-def get_gki_protected_modules_list(arch = None):
-    all_gki_modules = get_gki_modules_list(arch) + get_kunit_modules_list(arch)
-    unprotected_modules = _COMMON_UNPROTECTED_MODULES_LIST
-    protected_modules = [mod for mod in all_gki_modules if mod not in unprotected_modules]
-    return sorted(protected_modules)
+def get_gki_kunit_modules(arch, page_size = None):
+    """Returns the list of labels pointing to the GKI modules for KUnit.
+
+    Args:
+        arch: one of arm64, x86_64
+        page_size: if arch is arm64, the page_size ("4k" or "16k")
+
+    Returns:
+        The list of labels pointing to the GKI modules for KUnit.
+    """
+    if arch == "arm64":
+        if page_size == "16k":
+            return get_kunit_modules_list(arch, map_each = lambda e: ":kernel_aarch64_16k/" + e)
+        if page_size == "4k":
+            return get_kunit_modules_list(arch, map_each = lambda e: ":kernel_aarch64/" + e)
+    if arch == "x86_64":
+        return get_kunit_modules_list(arch, map_each = lambda e: ":kernel_x86_64/" + e)
+
+    fail("{}: arch {} (page_size {}) not supported. Use one of [arm64, x86_64]".format(
+        str(native.package_relative_label(":x")).removesuffix(":x"),
+        arch,
+        page_size,
+    ))
