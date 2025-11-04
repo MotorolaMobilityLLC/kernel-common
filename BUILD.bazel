@@ -5,6 +5,7 @@ load("@bazel_skylib//lib:paths.bzl", "paths")
 load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
 load("@bazel_skylib//rules:write_file.bzl", "write_file")
 load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_devicetree//devicetree:devicetree_library.bzl", "devicetree_library")
 load("@rules_pkg//pkg:install.bzl", "pkg_install")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_filegroup", "pkg_files", "strip_prefix")
 load("@rules_pkg//pkg:pkg.bzl", "pkg_zip")
@@ -566,25 +567,32 @@ _DB845C_MODULE_OUTS = [
     "drivers/base/regmap/regmap-sdw.ko",
     "drivers/base/regmap/regmap-slimbus.ko",
     "drivers/bus/mhi/host/mhi.ko",
+    "drivers/clk/qcom/camcc-sc7280.ko",
     "drivers/clk/qcom/camcc-sm8550.ko",
     "drivers/clk/qcom/clk-qcom.ko",
     "drivers/clk/qcom/clk-rpmh.ko",
     "drivers/clk/qcom/clk-spmi-pmic-div.ko",
+    "drivers/clk/qcom/dispcc-sc7280.ko",
     "drivers/clk/qcom/dispcc-sdm845.ko",
     "drivers/clk/qcom/dispcc-sm8250.ko",
     "drivers/clk/qcom/dispcc-sm8550.ko",
+    "drivers/clk/qcom/gcc-sc7280.ko",
     "drivers/clk/qcom/gcc-sdm845.ko",
     "drivers/clk/qcom/gcc-sm8250.ko",
     "drivers/clk/qcom/gcc-sm8450.ko",
     "drivers/clk/qcom/gcc-sm8550.ko",
     "drivers/clk/qcom/gcc-sm8650.ko",
+    "drivers/clk/qcom/gpucc-sc7280.ko",
     "drivers/clk/qcom/gpucc-sdm845.ko",
     "drivers/clk/qcom/gpucc-sm8250.ko",
     "drivers/clk/qcom/gpucc-sm8550.ko",
     "drivers/clk/qcom/gpucc-sm8650.ko",
     "drivers/clk/qcom/lpass-gfm-sm8250.ko",
+    "drivers/clk/qcom/lpassaudiocc-sc7280.ko",
+    "drivers/clk/qcom/lpasscorecc-sc7280.ko",
     "drivers/clk/qcom/tcsrcc-sm8550.ko",
     "drivers/clk/qcom/tcsrcc-sm8650.ko",
+    "drivers/clk/qcom/videocc-sc7280.ko",
     "drivers/clk/qcom/videocc-sdm845.ko",
     "drivers/clk/qcom/videocc-sm8250.ko",
     "drivers/clk/qcom/videocc-sm8550.ko",
@@ -606,6 +614,7 @@ _DB845C_MODULE_OUTS = [
     "drivers/gpu/drm/drm_exec.ko",
     "drivers/gpu/drm/drm_gpuvm.ko",
     "drivers/gpu/drm/msm/msm.ko",
+    "drivers/gpu/drm/panel/panel-novatek-nt36672e.ko",
     "drivers/gpu/drm/panel/panel-visionox-vtdr6130.ko",
     "drivers/gpu/drm/scheduler/gpu-sched.ko",
     "drivers/hwspinlock/qcom_hwspinlock.ko",
@@ -624,6 +633,7 @@ _DB845C_MODULE_OUTS = [
     "drivers/interconnect/qcom/icc-bcm-voter.ko",
     "drivers/interconnect/qcom/icc-osm-l3.ko",
     "drivers/interconnect/qcom/icc-rpmh.ko",
+    "drivers/interconnect/qcom/qnoc-sc7280.ko",
     "drivers/interconnect/qcom/qnoc-sdm845.ko",
     "drivers/interconnect/qcom/qnoc-sm8250.ko",
     "drivers/interconnect/qcom/qnoc-sm8450.ko",
@@ -653,6 +663,7 @@ _DB845C_MODULE_OUTS = [
     "drivers/pci/pwrctrl/pci-pwrctrl-core.ko",
     "drivers/pci/pwrctrl/pci-pwrctrl-pwrseq.ko",
     "drivers/phy/phy-snps-eusb2.ko",
+    "drivers/phy/qualcomm/phy-qcom-edp.ko",
     "drivers/phy/qualcomm/phy-qcom-eusb2-repeater.ko",
     "drivers/phy/qualcomm/phy-qcom-qmp-combo.ko",
     "drivers/phy/qualcomm/phy-qcom-qmp-pcie.ko",
@@ -665,6 +676,8 @@ _DB845C_MODULE_OUTS = [
     "drivers/phy/qualcomm/phy-qcom-usb-hs.ko",
     "drivers/pinctrl/qcom/pinctrl-lpass-lpi.ko",
     "drivers/pinctrl/qcom/pinctrl-msm.ko",
+    "drivers/pinctrl/qcom/pinctrl-sc7280.ko",
+    "drivers/pinctrl/qcom/pinctrl-sc7280-lpass-lpi.ko",
     "drivers/pinctrl/qcom/pinctrl-sdm845.ko",
     "drivers/pinctrl/qcom/pinctrl-sm8250.ko",
     "drivers/pinctrl/qcom/pinctrl-sm8250-lpass-lpi.ko",
@@ -760,9 +773,13 @@ _DB845C_MODULE_OUTS = [
     "sound/soc/codecs/snd-soc-lpass-tx-macro.ko",
     "sound/soc/codecs/snd-soc-lpass-va-macro.ko",
     "sound/soc/codecs/snd-soc-lpass-wsa-macro.ko",
+    "sound/soc/codecs/snd-soc-max98357a.ko",
     "sound/soc/codecs/snd-soc-max98927.ko",
     "sound/soc/codecs/snd-soc-rl6231.ko",
     "sound/soc/codecs/snd-soc-rt5663.ko",
+    "sound/soc/codecs/snd-soc-rt5682.ko",
+    "sound/soc/codecs/snd-soc-rt5682-i2c.ko",
+    "sound/soc/codecs/snd-soc-rt5682s.ko",
     "sound/soc/codecs/snd-soc-wcd-classh.ko",
     "sound/soc/codecs/snd-soc-wcd-mbhc.ko",
     "sound/soc/codecs/snd-soc-wcd9335.ko",
@@ -787,8 +804,14 @@ _DB845C_MODULE_OUTS = [
     "sound/soc/qcom/qdsp6/q6routing.ko",
     "sound/soc/qcom/qdsp6/snd-q6apm.ko",
     "sound/soc/qcom/qdsp6/snd-q6dsp-common.ko",
+    "sound/soc/qcom/snd-soc-lpass-cdc-dma.ko",
+    "sound/soc/qcom/snd-soc-lpass-cpu.ko",
+    "sound/soc/qcom/snd-soc-lpass-hdmi.ko",
+    "sound/soc/qcom/snd-soc-lpass-platform.ko",
+    "sound/soc/qcom/snd-soc-lpass-sc7280.ko",
     "sound/soc/qcom/snd-soc-qcom-common.ko",
     "sound/soc/qcom/snd-soc-qcom-sdw.ko",
+    "sound/soc/qcom/snd-soc-sc7280.ko",
     "sound/soc/qcom/snd-soc-sc8280xp.ko",
     "sound/soc/qcom/snd-soc-sdm845.ko",
     "sound/soc/qcom/snd-soc-sm8250.ko",
@@ -800,79 +823,43 @@ _DB845C_WATCHDOG_MODULE_OUTS = [
 ]
 
 kernel_build(
-    name = "db845c_no_kgdb",
-    srcs = [":kernel_aarch64_sources"],
-    outs = [
-        "arch/arm64/boot/dts/qcom/qrb5165-rb5.dtb",
-        "arch/arm64/boot/dts/qcom/sdm845-db845c.dtb",
-        "arch/arm64/boot/dts/qcom/sm8450-hdk.dtb",
-        "arch/arm64/boot/dts/qcom/sm8450-qrd.dtb",
-        "arch/arm64/boot/dts/qcom/sm8550-hdk.dtb",
-        "arch/arm64/boot/dts/qcom/sm8550-qrd.dtb",
-        "arch/arm64/boot/dts/qcom/sm8650-hdk.dtb",
-        "arch/arm64/boot/dts/qcom/sm8650-qrd.dtb",
-    ],
-    arch = "arm64",
-    # Enable mixed build.
-    base_kernel = ":kernel_aarch64",
-    defconfig = "arch/arm64/configs/gki_defconfig",
-    make_goals = [
-        "modules",
-        "qcom/qrb5165-rb5.dtb",
-        "qcom/sdm845-db845c.dtb",
-        "qcom/sm8450-hdk.dtb",
-        "qcom/sm8450-qrd.dtb",
-        "qcom/sm8550-hdk.dtb",
-        "qcom/sm8550-qrd.dtb",
-        "qcom/sm8650-hdk.dtb",
-        "qcom/sm8650-qrd.dtb",
-    ],
-    makefile = ":Makefile",
-    module_outs = _DB845C_MODULE_OUTS + _DB845C_WATCHDOG_MODULE_OUTS,
-    pre_defconfig_fragments = ["arch/arm64/configs/db845c_gki.fragment"],
-    strip_modules = True,
-)
-
-kernel_build(
-    name = "db845c_with_kgdb",
-    srcs = [":kernel_aarch64_sources"],
-    outs = [
-        "arch/arm64/boot/dts/qcom/qrb5165-rb5.dtb",
-        "arch/arm64/boot/dts/qcom/sdm845-db845c.dtb",
-        "arch/arm64/boot/dts/qcom/sm8450-hdk.dtb",
-        "arch/arm64/boot/dts/qcom/sm8450-qrd.dtb",
-        "arch/arm64/boot/dts/qcom/sm8550-hdk.dtb",
-        "arch/arm64/boot/dts/qcom/sm8550-qrd.dtb",
-        "arch/arm64/boot/dts/qcom/sm8650-hdk.dtb",
-        "arch/arm64/boot/dts/qcom/sm8650-qrd.dtb",
-    ],
-    arch = "arm64",
-    # Enable mixed build.
-    base_kernel = ":kernel_aarch64",
-    defconfig = "arch/arm64/configs/gki_defconfig",
-    make_goals = [
-        "modules",
-        "qcom/qrb5165-rb5.dtb",
-        "qcom/sdm845-db845c.dtb",
-        "qcom/sm8450-hdk.dtb",
-        "qcom/sm8450-qrd.dtb",
-        "qcom/sm8550-hdk.dtb",
-        "qcom/sm8550-qrd.dtb",
-        "qcom/sm8650-hdk.dtb",
-        "qcom/sm8650-qrd.dtb",
-    ],
-    makefile = ":Makefile",
-    module_outs = _DB845C_MODULE_OUTS,
-    pre_defconfig_fragments = ["arch/arm64/configs/db845c_gki.fragment"],
-    strip_modules = True,
-)
-
-alias(
     name = "db845c",
-    actual = select({
-        "//build/kernel/kleaf:kgdb_is_true": "db845c_with_kgdb",
-        "//conditions:default": "db845c_no_kgdb",
+    srcs = [":kernel_aarch64_sources"],
+    outs = [
+        "arch/arm64/boot/dts/qcom/qcs6490-rb3gen2.dtb",
+        "arch/arm64/boot/dts/qcom/qrb5165-rb5.dtb",
+        "arch/arm64/boot/dts/qcom/sdm845-db845c.dtb",
+        "arch/arm64/boot/dts/qcom/sm8450-hdk.dtb",
+        "arch/arm64/boot/dts/qcom/sm8450-qrd.dtb",
+        "arch/arm64/boot/dts/qcom/sm8550-hdk.dtb",
+        "arch/arm64/boot/dts/qcom/sm8550-qrd.dtb",
+        "arch/arm64/boot/dts/qcom/sm8650-hdk.dtb",
+        "arch/arm64/boot/dts/qcom/sm8650-qrd.dtb",
+    ],
+    arch = "arm64",
+    # Enable mixed build.
+    base_kernel = ":kernel_aarch64",
+    defconfig = "arch/arm64/configs/gki_defconfig",
+    generate_out_targets = False,
+    make_goals = [
+        "modules",
+        "qcom/qrb5165-rb5.dtb",
+        "qcom/qcs6490-rb3gen2.dtb",
+        "qcom/sdm845-db845c.dtb",
+        "qcom/sm8450-hdk.dtb",
+        "qcom/sm8450-qrd.dtb",
+        "qcom/sm8550-hdk.dtb",
+        "qcom/sm8550-qrd.dtb",
+        "qcom/sm8650-hdk.dtb",
+        "qcom/sm8650-qrd.dtb",
+    ],
+    makefile = ":Makefile",
+    module_outs = _DB845C_MODULE_OUTS + select({
+        "//build/kernel/kleaf:kgdb_is_true": [],
+        "//conditions:default": _DB845C_WATCHDOG_MODULE_OUTS,
     }),
+    pre_defconfig_fragments = ["arch/arm64/configs/db845c_gki.fragment"],
+    strip_modules = True,
 )
 
 kernel_modules_install(
@@ -970,70 +957,32 @@ _ROCKPI4_WATCHDOG_MODULE_OUTS = [
 
 # TODO(b/258259749): Convert rockpi4 to mixed build
 kernel_build(
-    name = "rockpi4_no_kgdb",
+    name = "rockpi4",
     srcs = [":kernel_aarch64_sources"],
     outs = [
         "Image",
         "System.map",
         "modules.builtin",
         "modules.builtin.modinfo",
-        "rk3399-rock-pi-4b.dtb",
         "vmlinux",
         "vmlinux.symvers",
     ],
     arch = "arm64",
-    build_config = "build.config.rockpi4",
     defconfig = "arch/arm64/configs/gki_defconfig",
-    dtstree = "//common-modules/virtual-device:rockpi4_dts",
     generate_out_targets = False,
     kmi_symbol_list_strict_mode = False,
     make_goals = [
         "Image",
         "modules",
-        "rk3399-rock-pi-4b.dtb",
     ],
     makefile = ":Makefile",
-    module_outs = get_gki_modules_list("arm64") + get_kunit_modules_list("arm64") + _ROCKPI4_MODULE_OUTS + _ROCKPI4_WATCHDOG_MODULE_OUTS,
+    module_outs = get_gki_modules_list("arm64") + get_kunit_modules_list("arm64") + _ROCKPI4_MODULE_OUTS + select({
+        "//build/kernel/kleaf:kgdb_is_true": [],
+        "//conditions:default": _ROCKPI4_WATCHDOG_MODULE_OUTS,
+    }),
     pre_defconfig_fragments = ["arch/arm64/configs/rockpi4_gki.fragment"],
     trim_nonlisted_kmi = False,
     visibility = ["//visibility:private"],
-)
-
-# TODO(b/258259749): Convert rockpi4 to mixed build
-kernel_build(
-    name = "rockpi4_with_kgdb",
-    srcs = [":kernel_aarch64_sources"],
-    outs = [
-        "Image",
-        "System.map",
-        "modules.builtin",
-        "modules.builtin.modinfo",
-        "rk3399-rock-pi-4b.dtb",
-        "vmlinux",
-        "vmlinux.symvers",
-    ],
-    arch = "arm64",
-    build_config = "build.config.rockpi4",
-    dtstree = "//common-modules/virtual-device:rockpi4_dts",
-    generate_out_targets = False,
-    kmi_symbol_list_strict_mode = False,
-    make_goals = [
-        "Image",
-        "modules",
-        "rk3399-rock-pi-4b.dtb",
-    ],
-    makefile = ":Makefile",
-    module_outs = get_gki_modules_list("arm64") + get_kunit_modules_list("arm64") + _ROCKPI4_MODULE_OUTS,
-    trim_nonlisted_kmi = False,
-    visibility = ["//visibility:private"],
-)
-
-alias(
-    name = "rockpi4",
-    actual = select({
-        "//build/kernel/kleaf:kgdb_is_true": "rockpi4_with_kgdb",
-        "//conditions:default": "rockpi4_no_kgdb",
-    }),
 )
 
 kernel_modules_install(
@@ -1054,6 +1003,7 @@ pkg_files(
         ":rockpi4",
         ":rockpi4_initramfs",
         ":rockpi4_modules_install",
+        "//common-modules/virtual-device:rk3399-rock-pi-4b",
     ],
     strip_prefix = strip_prefix.files_only(),
     visibility = ["//visibility:private"],
@@ -1188,75 +1138,37 @@ _AMLOGIC_WATCHDOG_MODULE_OUTS = [
 ]
 
 kernel_build(
-    name = "yukawa_no_kgdb",
-    srcs = [":kernel_aarch64_sources"],
-    outs = [
-        "Image",
-        "System.map",
-        "arch/arm64/boot/dts/amlogic/meson-g12a-sei510.dtb",
-        "arch/arm64/boot/dts/amlogic/meson-g12b-a311d-khadas-vim3.dtb",
-        "arch/arm64/boot/dts/amlogic/meson-sm1-khadas-vim3l.dtb",
-        "arch/arm64/boot/dts/amlogic/meson-sm1-sei610.dtb",
-        "modules.builtin",
-        "modules.builtin.modinfo",
-        "vmlinux",
-        "vmlinux.symvers",
-    ],
-    arch = "arm64",
-    defconfig = "arch/arm64/configs/gki_defconfig",
-    generate_out_targets = False,
-    make_goals = [
-        "Image",
-        "modules",
-        "amlogic/meson-g12a-sei510.dtb",
-        "amlogic/meson-sm1-sei610.dtb",
-        "amlogic/meson-g12b-a311d-khadas-vim3.dtb",
-        "amlogic/meson-sm1-khadas-vim3l.dtb",
-    ],
-    makefile = ":Makefile",
-    module_outs = get_gki_modules_list("arm64") + get_kunit_modules_list("arm64") + _AMLOGIC_MODULE_OUTS + _AMLOGIC_WATCHDOG_MODULE_OUTS,
-    pre_defconfig_fragments = ["arch/arm64/configs/amlogic_gki.fragment"],
-    visibility = ["//visibility:private"],
-)
-
-kernel_build(
-    name = "yukawa_with_kgdb",
-    srcs = [":kernel_aarch64_sources"],
-    outs = [
-        "Image",
-        "System.map",
-        "arch/arm64/boot/dts/amlogic/meson-g12a-sei510.dtb",
-        "arch/arm64/boot/dts/amlogic/meson-g12b-a311d-khadas-vim3.dtb",
-        "arch/arm64/boot/dts/amlogic/meson-sm1-khadas-vim3l.dtb",
-        "arch/arm64/boot/dts/amlogic/meson-sm1-sei610.dtb",
-        "modules.builtin",
-        "modules.builtin.modinfo",
-        "vmlinux",
-        "vmlinux.symvers",
-    ],
-    arch = "arm64",
-    defconfig = "arch/arm64/configs/gki_defconfig",
-    generate_out_targets = False,
-    make_goals = [
-        "Image",
-        "modules",
-        "amlogic/meson-g12a-sei510.dtb",
-        "amlogic/meson-sm1-sei610.dtb",
-        "amlogic/meson-g12b-a311d-khadas-vim3.dtb",
-        "amlogic/meson-sm1-khadas-vim3l.dtb",
-    ],
-    makefile = ":Makefile",
-    module_outs = get_gki_modules_list("arm64") + get_kunit_modules_list("arm64") + _AMLOGIC_MODULE_OUTS,
-    pre_defconfig_fragments = ["arch/arm64/configs/amlogic_gki.fragment"],
-    visibility = ["//visibility:private"],
-)
-
-alias(
     name = "yukawa",
-    actual = select({
-        "//build/kernel/kleaf:kgdb_is_true": "yukawa_with_kgdb",
-        "//conditions:default": "yukawa_no_kgdb",
+    srcs = [":kernel_aarch64_sources"],
+    outs = [
+        "Image",
+        "System.map",
+        "arch/arm64/boot/dts/amlogic/meson-g12a-sei510.dtb",
+        "arch/arm64/boot/dts/amlogic/meson-g12b-a311d-khadas-vim3.dtb",
+        "arch/arm64/boot/dts/amlogic/meson-sm1-khadas-vim3l.dtb",
+        "arch/arm64/boot/dts/amlogic/meson-sm1-sei610.dtb",
+        "modules.builtin",
+        "modules.builtin.modinfo",
+        "vmlinux",
+        "vmlinux.symvers",
+    ],
+    arch = "arm64",
+    defconfig = "arch/arm64/configs/gki_defconfig",
+    generate_out_targets = False,
+    make_goals = [
+        "Image",
+        "modules",
+        "amlogic/meson-g12a-sei510.dtb",
+        "amlogic/meson-sm1-sei610.dtb",
+        "amlogic/meson-g12b-a311d-khadas-vim3.dtb",
+        "amlogic/meson-sm1-khadas-vim3l.dtb",
+    ],
+    makefile = ":Makefile",
+    module_outs = get_gki_modules_list("arm64") + get_kunit_modules_list("arm64") + _AMLOGIC_MODULE_OUTS + select({
+        "//build/kernel/kleaf:kgdb_is_true": [],
+        "//conditions:default": _AMLOGIC_WATCHDOG_MODULE_OUTS,
     }),
+    pre_defconfig_fragments = ["arch/arm64/configs/amlogic_gki.fragment"],
     visibility = ["//visibility:private"],
 )
 
@@ -1685,6 +1597,32 @@ ddk_headers(
         "kernel/workqueue_internal.h",
     ],
     visibility = ["//visibility:private"],
+)
+
+devicetree_library(
+    name = "dt-bindings",
+    hdrs = glob([
+        "scripts/dtc/include-prefixes/dt-bindings/**/*.h",
+    ]),
+    includes = ["scripts/dtc/include-prefixes"],
+    visibility = ["//visibility:private"],
+)
+
+devicetree_library(
+    name = "dtc_includes_aarch64",
+    hdrs = glob([
+        "scripts/dtc/include-prefixes/arm64/**/*.h",
+        "scripts/dtc/include-prefixes/arm64/**/*.dtsi",
+    ]),
+    includes = ["scripts/dtc/include-prefixes"],
+    visibility = ["//visibility:public"],
+    deps = [":dt-bindings"],
+)
+
+alias(
+    name = "dtc_includes_x86_64",
+    actual = ":dt-bindings",
+    visibility = ["//visibility:public"],
 )
 
 _KSELFTEST_DIR = "testcases/selftests"
