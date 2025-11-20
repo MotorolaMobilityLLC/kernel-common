@@ -15,6 +15,10 @@ DECLARE_RESTRICTED_HOOK(android_rvh_show_max_freq,
 	TP_PROTO(struct cpufreq_policy *policy, unsigned int *max_freq),
 	TP_ARGS(policy, max_freq), 1);
 
+DECLARE_RESTRICTED_HOOK(android_rvh_cpufreq_transition,
+	TP_PROTO(struct cpufreq_policy *policy),
+	TP_ARGS(policy), 1);
+
 DECLARE_HOOK(android_vh_cpufreq_online,
 	TP_PROTO(struct cpufreq_policy *policy),
 	TP_ARGS(policy));

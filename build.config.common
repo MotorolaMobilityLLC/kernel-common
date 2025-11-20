@@ -7,4 +7,14 @@ echo 'ERROR: Do not source build.config.common. Instead:
       at the top of your build config, and file a bug with your existing build config.
     - If you do not have any build configs, delete kernel_build.build_config entirely.
 ' >&2
-exit 1
+
+CLANG_PREBUILT_BIN=prebuilts/clang/host/linux-x86/clang-${CLANG_VERSION}/bin
+BUILDTOOLS_PREBUILT_BIN=build/kernel/build-tools/path/linux-x86
+
+. ${ROOT_DIR}/${KERNEL_DIR}/build.config.constants
+
+KCFLAGS="${KCFLAGS} -D__ANDROID_COMMON_KERNEL__"
+
+# Keystone is not yet ready for:
+# 6985e40c1a07 ANDROID: Make most build configs an error.
+# exit 1

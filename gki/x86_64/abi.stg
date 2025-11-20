@@ -23581,6 +23581,11 @@ array {
   element_type_id: 0x5e8dc7f4
 }
 array {
+  id: 0x248bcc23
+  number_of_elements: 96
+  element_type_id: 0x2a670b41
+}
+array {
   id: 0x24b9a24a
   number_of_elements: 128
   element_type_id: 0x295c7202
@@ -23609,6 +23614,11 @@ array {
   id: 0x28f83d47
   number_of_elements: 1024
   element_type_id: 0x5e8dc7f4
+}
+array {
+  id: 0x29306d39
+  number_of_elements: 96
+  element_type_id: 0x1c898f28
 }
 array {
   id: 0x2a63335c
@@ -23706,11 +23716,6 @@ array {
   element_type_id: 0xb3e7bac9
 }
 array {
-  id: 0x3489645d
-  number_of_elements: 64
-  element_type_id: 0x1c898f28
-}
-array {
   id: 0x34a30957
   number_of_elements: 64
   element_type_id: 0x1c203b01
@@ -23739,11 +23744,6 @@ array {
   id: 0x37638ded
   number_of_elements: 27
   element_type_id: 0x384f7d7c
-}
-array {
-  id: 0x3932c547
-  number_of_elements: 64
-  element_type_id: 0x2a670b41
 }
 array {
   id: 0x394dcf37
@@ -32150,10 +32150,10 @@ member {
   offset: 160
 }
 member {
-  id: 0xed803001
+  id: 0xed8030ae
   name: "alpha_property"
   type_id: 0x2a670b41
-  offset: 9984
+  offset: 14080
 }
 member {
   id: 0xe400fb82
@@ -32379,6 +32379,12 @@ member {
   name: "android_vendor_data1"
   type_id: 0x85299f4c
   offset: 24896
+}
+member {
+  id: 0xed700362
+  name: "android_vendor_data1"
+  type_id: 0x92233392
+  offset: 3392
 }
 member {
   id: 0xb43680cf
@@ -34060,10 +34066,10 @@ member {
   offset: 128
 }
 member {
-  id: 0x8479d13e
+  id: 0x8479d899
   name: "audio_latency"
   type_id: 0x75617428
-  offset: 15392
+  offset: 19488
 }
 member {
   id: 0x211fd663
@@ -35029,10 +35035,10 @@ member {
   offset: 64
 }
 member {
-  id: 0x6941fe7b
+  id: 0x6941f628
   name: "bad_edid_counter"
   type_id: 0x4585663f
-  offset: 15584
+  offset: 19680
 }
 member {
   id: 0x668c53f1
@@ -36341,10 +36347,10 @@ member {
   offset: 32
 }
 member {
-  id: 0x2e6c2ebc
+  id: 0x2e6c28f8
   name: "blend_mode_property"
   type_id: 0x2a670b41
-  offset: 10176
+  offset: 14272
 }
 member {
   id: 0x02cfdf27
@@ -37208,10 +37214,10 @@ member {
   type_id: 0x8a90f8ac
 }
 member {
-  id: 0x4ab31b4a
+  id: 0x4ab31a74
   name: "broadcast_rgb_property"
   type_id: 0x2a670b41
-  offset: 12480
+  offset: 16576
 }
 member {
   id: 0xdd92c60f
@@ -39966,10 +39972,10 @@ member {
   offset: 408
 }
 member {
-  id: 0xcf58aabb
+  id: 0xcf58a524
   name: "cec"
   type_id: 0x3d3ea518
-  offset: 17856
+  offset: 21952
 }
 member {
   id: 0x0019e577
@@ -42137,10 +42143,10 @@ member {
   offset: 14016
 }
 member {
-  id: 0x080c081c
+  id: 0x080c06a1
   name: "cmdline_mode"
   type_id: 0x4c8c4de8
-  offset: 12672
+  offset: 16768
 }
 member {
   id: 0xcb2b9241
@@ -42376,10 +42382,10 @@ member {
   offset: 704
 }
 member {
-  id: 0xc39dbad3
+  id: 0xc39db189
   name: "color_encoding_property"
   type_id: 0x2a670b41
-  offset: 10240
+  offset: 14336
 }
 member {
   id: 0x6c30435e
@@ -42408,10 +42414,10 @@ member {
   offset: 736
 }
 member {
-  id: 0x0e64e829
+  id: 0x0e64e9c9
   name: "color_range_property"
   type_id: 0x2a670b41
-  offset: 10304
+  offset: 14400
 }
 member {
   id: 0x9cba7bc6
@@ -42444,10 +42450,10 @@ member {
   offset: 1024
 }
 member {
-  id: 0xc978fd79
+  id: 0xc978fca5
   name: "colorspace_property"
   type_id: 0x2a670b41
-  offset: 11840
+  offset: 15936
 }
 member {
   id: 0xb64dd66a
@@ -42590,16 +42596,16 @@ member {
   offset: 896
 }
 member {
-  id: 0xb4b13674
+  id: 0xb4b13499
   name: "commit_list"
   type_id: 0xd3c80119
-  offset: 11904
+  offset: 16000
 }
 member {
-  id: 0x0bf84ebd
+  id: 0x0bf8418e
   name: "commit_lock"
   type_id: 0xf313e71a
-  offset: 12032
+  offset: 16128
 }
 member {
   id: 0xa0d22c3d
@@ -45388,10 +45394,10 @@ member {
   type_id: 0x33756485
 }
 member {
-  id: 0x52943a7f
+  id: 0x52943c6a
   name: "crc"
   type_id: 0xa7b169d5
-  offset: 12160
+  offset: 16256
 }
 member {
   id: 0xc3af16b1
@@ -47949,10 +47955,10 @@ member {
   type_id: 0xd2755d5f
 }
 member {
-  id: 0x1036f878
+  id: 0x1036f297
   name: "ddc"
   type_id: 0x249959de
-  offset: 15488
+  offset: 19584
 }
 member {
   id: 0x9e6882df
@@ -48269,16 +48275,16 @@ member {
   offset: 2088
 }
 member {
-  id: 0xd1704642
+  id: 0xd170440c
   name: "debugfs_entry"
   type_id: 0x120540d1
-  offset: 15680
+  offset: 19776
 }
 member {
-  id: 0xd1704b41
+  id: 0xd170495b
   name: "debugfs_entry"
   type_id: 0x120540d1
-  offset: 12096
+  offset: 16192
 }
 member {
   id: 0xd1704fbe
@@ -52609,10 +52615,10 @@ member {
   offset: 280
 }
 member {
-  id: 0xf817b136
+  id: 0xf817b5f8
   name: "dpms"
   type_id: 0x6720d32f
-  offset: 12576
+  offset: 16672
 }
 member {
   id: 0xf85e12a9
@@ -54091,10 +54097,10 @@ member {
   offset: 3392
 }
 member {
-  id: 0x96f92600
+  id: 0x96f92bdf
   name: "edid_corrupt"
   type_id: 0x6d7f5ff6
-  offset: 15616
+  offset: 19712
 }
 member {
   id: 0x12380e5c
@@ -54109,16 +54115,16 @@ member {
   offset: 400
 }
 member {
-  id: 0xb9631907
+  id: 0xb9631d57
   name: "edid_override"
   type_id: 0x35bad0d3
-  offset: 13504
+  offset: 17600
 }
 member {
-  id: 0xfc09d4bc
+  id: 0xfc09da2a
   name: "edid_override_mutex"
   type_id: 0xa7c362b0
-  offset: 13568
+  offset: 17664
 }
 member {
   id: 0x9d2c5748
@@ -54329,16 +54335,16 @@ member {
   offset: 3168
 }
 member {
-  id: 0x98bedfdd
+  id: 0x98bed6e3
   name: "eld"
   type_id: 0x3e14faf9
-  offset: 14016
+  offset: 18112
 }
 member {
-  id: 0x3a775dad
+  id: 0x3a77513d
   name: "eld_mutex"
   type_id: 0xa7c362b0
-  offset: 15040
+  offset: 19136
 }
 member {
   id: 0x03146c3c
@@ -54973,16 +54979,16 @@ member {
   offset: 6232
 }
 member {
-  id: 0x3b7df091
+  id: 0x3b7dfbc1
   name: "encoder"
   type_id: 0x91901b03
-  offset: 18240
+  offset: 22336
 }
 member {
-  id: 0x3bc29ba0
+  id: 0x3bc294c3
   name: "encoder"
   type_id: 0x2ef43f67
-  offset: 13952
+  offset: 18048
 }
 member {
   id: 0x2a645528
@@ -55687,10 +55693,10 @@ member {
   offset: 64
 }
 member {
-  id: 0xfbbd1e8b
+  id: 0xfbbd15d7
   name: "epoch_counter"
   type_id: 0x92233392
-  offset: 13824
+  offset: 17920
 }
 member {
   id: 0x65a4a799
@@ -58538,40 +58544,40 @@ member {
   offset: 704
 }
 member {
-  id: 0xcbf39414
+  id: 0xcbf39595
   name: "fence_context"
   type_id: 0x4585663f
-  offset: 19520
+  offset: 16832
 }
 member {
-  id: 0xcbf39c4d
+  id: 0xcbf39642
   name: "fence_context"
   type_id: 0x4585663f
-  offset: 12736
+  offset: 23616
 }
 member {
-  id: 0xccba22bc
+  id: 0xccba24a4
   name: "fence_lock"
   type_id: 0xf313e71a
-  offset: 12768
+  offset: 16864
 }
 member {
-  id: 0xccba28cf
+  id: 0xccba2843
   name: "fence_lock"
   type_id: 0xf313e71a
-  offset: 19552
+  offset: 23648
 }
 member {
-  id: 0xaaa23003
+  id: 0xaaa2325f
   name: "fence_seqno"
   type_id: 0x33756485
-  offset: 19584
+  offset: 16896
 }
 member {
-  id: 0xaaa238c7
+  id: 0xaaa23e7c
   name: "fence_seqno"
   type_id: 0x33756485
-  offset: 12800
+  offset: 23680
 }
 member {
   id: 0xb0f9efec
@@ -61949,16 +61955,16 @@ member {
   bitsize: 1
 }
 member {
+  id: 0xdf3c0528
+  name: "force"
+  type_id: 0x658d0669
+  offset: 17536
+}
+member {
   id: 0xdf3c0c26
   name: "force"
   type_id: 0x658d0669
   offset: 480
-}
-member {
-  id: 0xdf3c0c56
-  name: "force"
-  type_id: 0x658d0669
-  offset: 13440
 }
 member {
   id: 0xdf54252e
@@ -62836,10 +62842,10 @@ member {
   type_id: 0xd3c80119
 }
 member {
-  id: 0x7dca8234
+  id: 0x7dca8b9f
   name: "free_node"
   type_id: 0x214d9bc0
-  offset: 16128
+  offset: 20224
 }
 member {
   id: 0x7dca8ccb
@@ -66978,10 +66984,10 @@ member {
   bitsize: 1
 }
 member {
-  id: 0x0e565e86
+  id: 0x0e565bcb
   name: "has_tile"
   type_id: 0x6d7f5ff6
-  offset: 15872
+  offset: 19968
 }
 member {
   id: 0xbd3fd9cc
@@ -67349,10 +67355,10 @@ member {
   type_id: 0xdd6fea91
 }
 member {
-  id: 0xc6010177
+  id: 0xc6010368
   name: "hdmi"
   type_id: 0xdceb21f0
-  offset: 16192
+  offset: 20288
 }
 member {
   id: 0xc61517ae
@@ -67378,10 +67384,10 @@ member {
   type_id: 0x722445c2
 }
 member {
-  id: 0x3d27bdf2
+  id: 0x3d27b0db
   name: "hdmi_audio"
   type_id: 0x9272e6ba
-  offset: 17280
+  offset: 21376
 }
 member {
   id: 0x60e10937
@@ -67912,16 +67918,16 @@ member {
   offset: 896
 }
 member {
-  id: 0x3b568aa8
+  id: 0x3b568653
   name: "helper_private"
   type_id: 0x3fc670b8
-  offset: 9856
+  offset: 13952
 }
 member {
-  id: 0x3b592428
+  id: 0x3b5921c0
   name: "helper_private"
   type_id: 0x30658794
-  offset: 12608
+  offset: 16704
 }
 member {
   id: 0x3b5d18c6
@@ -68437,10 +68443,10 @@ member {
   offset: 512
 }
 member {
-  id: 0x48d30c38
+  id: 0x48d30c33
   name: "hotspot_x_property"
   type_id: 0x2a670b41
-  offset: 10432
+  offset: 14528
 }
 member {
   id: 0xeceeb67c
@@ -68449,10 +68455,10 @@ member {
   offset: 544
 }
 member {
-  id: 0xa7404e75
+  id: 0xa74046f1
   name: "hotspot_y_property"
   type_id: 0x2a670b41
-  offset: 10496
+  offset: 14592
 }
 member {
   id: 0x354661e5
@@ -71852,16 +71858,16 @@ member {
   offset: 3872
 }
 member {
-  id: 0xad7c8083
-  name: "index"
-  type_id: 0x4585663f
-  offset: 9824
-}
-member {
   id: 0xad7c80af
   name: "index"
   type_id: 0x4585663f
   offset: 1088
+}
+member {
+  id: 0xad7c8214
+  name: "index"
+  type_id: 0x4585663f
+  offset: 13920
 }
 member {
   id: 0xad7c8305
@@ -76137,16 +76143,16 @@ member {
   offset: 6592
 }
 member {
-  id: 0x83d1ed48
+  id: 0x83d1e852
   name: "job_lock"
   type_id: 0xf313e71a
-  offset: 19328
+  offset: 23424
 }
 member {
-  id: 0xbd72f813
+  id: 0xbd72f190
   name: "job_queue"
   type_id: 0xd3c80119
-  offset: 19392
+  offset: 23488
 }
 member {
   id: 0x85efc9dc
@@ -76927,10 +76933,10 @@ member {
   offset: 9344
 }
 member {
-  id: 0x0d020679
+  id: 0x0d020057
   name: "kmsg_panic"
   type_id: 0xa660715d
-  offset: 10560
+  offset: 14656
 }
 member {
   id: 0x5bb2aa8e
@@ -78119,10 +78125,10 @@ member {
   offset: 512
 }
 member {
-  id: 0x8a0c45b1
+  id: 0x8a0c4237
   name: "latency_present"
   type_id: 0x77f6971e
-  offset: 15296
+  offset: 19392
 }
 member {
   id: 0x198f2443
@@ -83755,16 +83761,16 @@ member {
   offset: 1160
 }
 member {
-  id: 0x15481f5b
+  id: 0x1548183f
   name: "max_bpc"
   type_id: 0x4585663f
-  offset: 11968
+  offset: 16064
 }
 member {
-  id: 0xe37d917e
+  id: 0xe37d9e4d
   name: "max_bpc_property"
   type_id: 0x2a670b41
-  offset: 12032
+  offset: 16128
 }
 member {
   id: 0x9a73e114
@@ -95178,10 +95184,10 @@ member {
   offset: 104
 }
 member {
-  id: 0x37b05483
+  id: 0x37b05b2b
   name: "null_edid_counter"
   type_id: 0x6720d32f
-  offset: 15552
+  offset: 19648
 }
 member {
   id: 0x5106ba16
@@ -95499,10 +95505,10 @@ member {
   offset: 32
 }
 member {
-  id: 0x0a5757e0
+  id: 0x0a575354
   name: "num_h_tile"
   type_id: 0x43e910ce
-  offset: 16008
+  offset: 20104
 }
 member {
   id: 0x32f14c09
@@ -96062,10 +96068,10 @@ member {
   offset: 832
 }
 member {
-  id: 0x15769bab
+  id: 0x157699d0
   name: "num_v_tile"
   type_id: 0x43e910ce
-  offset: 16016
+  offset: 20112
 }
 member {
   id: 0xc3b3378a
@@ -100455,10 +100461,10 @@ member {
   type_id: 0xedf277ba
 }
 member {
-  id: 0x5027954d
+  id: 0x502797a0
   name: "path_blob_ptr"
   type_id: 0x343ebce3
-  offset: 11904
+  offset: 16000
 }
 member {
   id: 0xe21dd6a2
@@ -102610,10 +102616,10 @@ member {
   offset: 96
 }
 member {
-  id: 0x29da4a74
+  id: 0x29da43b1
   name: "pixel_formats_blob_ptr"
   type_id: 0x343ebce3
-  offset: 19264
+  offset: 23360
 }
 member {
   id: 0x0ae791ee
@@ -103589,10 +103595,10 @@ member {
   offset: 9024
 }
 member {
-  id: 0xb9f075ea
+  id: 0xb9f07fb3
   name: "polled"
   type_id: 0x43e910ce
-  offset: 12544
+  offset: 16640
 }
 member {
   id: 0x2bfc6e90
@@ -104147,10 +104153,10 @@ member {
   offset: 960
 }
 member {
-  id: 0x1b528380
+  id: 0x1b528c1b
   name: "possible_encoders"
   type_id: 0xc9082b19
-  offset: 13888
+  offset: 17984
 }
 member {
   id: 0x38f90417
@@ -105666,22 +105672,22 @@ member {
   offset: 2816
 }
 member {
-  id: 0xbe75d7c4
+  id: 0xbe75d5de
   name: "privacy_screen"
   type_id: 0x122c1ade
-  offset: 12096
+  offset: 16192
 }
 member {
-  id: 0x0cc22293
+  id: 0x0cc2230c
   name: "privacy_screen_hw_state_property"
   type_id: 0x2a670b41
-  offset: 12416
+  offset: 16512
 }
 member {
-  id: 0x6b39ddb6
+  id: 0x6b39dba3
   name: "privacy_screen_notifier"
   type_id: 0x449a775b
-  offset: 12160
+  offset: 16256
 }
 member {
   id: 0xba39e09c
@@ -105690,10 +105696,10 @@ member {
   offset: 1184
 }
 member {
-  id: 0xcc3e84b3
+  id: 0xcc3e8175
   name: "privacy_screen_sw_state_property"
   type_id: 0x2a670b41
-  offset: 12352
+  offset: 16448
 }
 member {
   id: 0x91502702
@@ -106755,16 +106761,16 @@ member {
   offset: 704
 }
 member {
+  id: 0x3f66a13f
+  name: "properties"
+  type_id: 0x248bcc23
+  offset: 64
+}
+member {
   id: 0x3f74cf3f
   name: "properties"
   type_id: 0x36e75420
   offset: 640
-}
-member {
-  id: 0x3f7b1836
-  name: "properties"
-  type_id: 0x3932c547
-  offset: 64
 }
 member {
   id: 0x3f7e22f0
@@ -110371,10 +110377,10 @@ member {
   type_id: 0x32a623d7
 }
 member {
-  id: 0xa876f324
+  id: 0xa876f3cd
   name: "real_edid_checksum"
   type_id: 0x295c7202
-  offset: 15624
+  offset: 19720
 }
 member {
   id: 0x3b7470af
@@ -114955,10 +114961,10 @@ member {
   offset: 608
 }
 member {
-  id: 0x310d484d
+  id: 0x310d4171
   name: "rotation_property"
   type_id: 0x2a670b41
-  offset: 10112
+  offset: 14208
 }
 member {
   id: 0x93e0c824
@@ -118154,16 +118160,16 @@ member {
   offset: 2432
 }
 member {
-  id: 0x615d0ce8
+  id: 0x615d02f5
   name: "scaling_filter_property"
   type_id: 0x2a670b41
-  offset: 10368
+  offset: 14464
 }
 member {
-  id: 0x615d0e8a
+  id: 0x615d067f
   name: "scaling_filter_property"
   type_id: 0x2a670b41
-  offset: 11776
+  offset: 15872
 }
 member {
   id: 0x5435f425
@@ -118213,10 +118219,10 @@ member {
   offset: 7168
 }
 member {
-  id: 0x3d8ffdd5
+  id: 0x3d8ff538
   name: "scaling_mode_property"
   type_id: 0x2a670b41
-  offset: 11712
+  offset: 15808
 }
 member {
   id: 0xa105764c
@@ -119162,10 +119168,10 @@ member {
   offset: 832
 }
 member {
-  id: 0xe25720e8
+  id: 0xe2572a23
   name: "self_refresh_data"
   type_id: 0x2825980d
-  offset: 13120
+  offset: 17216
 }
 member {
   id: 0x8ba88df5
@@ -125997,10 +126003,10 @@ member {
   offset: 64
 }
 member {
-  id: 0x72c92793
+  id: 0x72c9264f
   name: "state"
   type_id: 0x3ada60b4
-  offset: 11840
+  offset: 15936
 }
 member {
   id: 0x72c9bc2c
@@ -126067,22 +126073,22 @@ member {
   offset: 64
 }
 member {
-  id: 0x72dddf65
+  id: 0x72ddd747
   name: "state"
   type_id: 0x2e2c982d
-  offset: 9920
-}
-member {
-  id: 0x72df7002
-  name: "state"
-  type_id: 0x2c8e1aaa
-  offset: 15744
+  offset: 14016
 }
 member {
   id: 0x72df76fa
   name: "state"
   type_id: 0x2c8e1aaa
   offset: 64
+}
+member {
+  id: 0x72df79a4
+  name: "state"
+  type_id: 0x2c8e1aaa
+  offset: 19840
 }
 member {
   id: 0x72e19bd3
@@ -131650,10 +131656,10 @@ member {
   offset: 256
 }
 member {
-  id: 0x7d191db0
+  id: 0x7d191ee2
   name: "tile_blob_ptr"
   type_id: 0x343ebce3
-  offset: 15808
+  offset: 19904
 }
 member {
   id: 0x2f0b11fb
@@ -131674,22 +131680,22 @@ member {
   offset: 1264
 }
 member {
-  id: 0x9c38bf3f
+  id: 0x9c38b803
   name: "tile_group"
   type_id: 0x2133d178
-  offset: 15936
+  offset: 20032
 }
 member {
-  id: 0xe5d6f8b7
+  id: 0xe5d6f4fa
   name: "tile_h_loc"
   type_id: 0x43e910ce
-  offset: 16024
+  offset: 20120
 }
 member {
-  id: 0xf9659de6
+  id: 0xf96593e1
   name: "tile_h_size"
   type_id: 0xb3a3e4db
-  offset: 16048
+  offset: 20144
 }
 member {
   id: 0x60cee5ac
@@ -131703,10 +131709,10 @@ member {
   type_id: 0x866bb705
 }
 member {
-  id: 0xabc12557
+  id: 0xabc1233c
   name: "tile_is_single_monitor"
   type_id: 0x6d7f5ff6
-  offset: 16000
+  offset: 20096
 }
 member {
   id: 0x88cb3573
@@ -131750,16 +131756,16 @@ member {
   offset: 8288
 }
 member {
-  id: 0x259c3c5b
+  id: 0x259c3424
   name: "tile_v_loc"
   type_id: 0x43e910ce
-  offset: 16032
+  offset: 20128
 }
 member {
-  id: 0xfdf2a44b
+  id: 0xfdf2a290
   name: "tile_v_size"
   type_id: 0xb3a3e4db
-  offset: 16064
+  offset: 20160
 }
 member {
   id: 0x74171992
@@ -131917,16 +131923,16 @@ member {
   offset: 4672
 }
 member {
-  id: 0x92c504b9
+  id: 0x92c507b5
   name: "timeline_name"
   type_id: 0x5adf57ae
-  offset: 19648
+  offset: 23744
 }
 member {
-  id: 0x92c50b21
+  id: 0x92c50d97
   name: "timeline_name"
   type_id: 0x5adf57ae
-  offset: 12864
+  offset: 16960
 }
 member {
   id: 0x697f56de
@@ -135422,10 +135428,10 @@ member {
   offset: 704
 }
 member {
-  id: 0x5c653d32
+  id: 0x5c6534b6
   name: "type"
   type_id: 0x33e3ad2f
-  offset: 9792
+  offset: 13888
 }
 member {
   id: 0x5c65a01a
@@ -139209,10 +139215,10 @@ member {
   offset: 704
 }
 member {
-  id: 0x0fa1dd87
+  id: 0x0fbc68c4
   name: "values"
-  type_id: 0x3489645d
-  offset: 4160
+  type_id: 0x29306d39
+  offset: 6208
 }
 member {
   id: 0xc9c0df89
@@ -139899,10 +139905,10 @@ member {
   offset: 320
 }
 member {
-  id: 0x7459b28d
+  id: 0x7459b8d0
   name: "video_latency"
   type_id: 0x75617428
-  offset: 15328
+  offset: 19424
 }
 member {
   id: 0xf98fda20
@@ -141159,10 +141165,10 @@ member {
   offset: 6464
 }
 member {
-  id: 0xab284e64
+  id: 0xab284691
   name: "vrr_capable_property"
   type_id: 0x2a670b41
-  offset: 11776
+  offset: 15872
 }
 member {
   id: 0xbfbb0d2d
@@ -144459,10 +144465,10 @@ member {
   bitsize: 1
 }
 member {
-  id: 0x78fb6930
+  id: 0x78fb62fb
   name: "zpos_property"
   type_id: 0x2a670b41
-  offset: 10048
+  offset: 14144
 }
 member {
   id: 0x59972553
@@ -158057,7 +158063,7 @@ struct_union {
   kind: STRUCT
   name: "drm_connector"
   definition {
-    bytesize: 2280
+    bytesize: 2792
     member_id: 0xce02e6f4
     member_id: 0xc1884587
     member_id: 0x8c0a4029
@@ -158082,53 +158088,53 @@ struct_union {
     member_id: 0x3618bdd2
     member_id: 0xabec445a
     member_id: 0x3f9844b1
-    member_id: 0x3d8ffdd5
-    member_id: 0xab284e64
-    member_id: 0xc978fd79
-    member_id: 0x5027954d
-    member_id: 0x15481f5b
-    member_id: 0xe37d917e
-    member_id: 0xbe75d7c4
-    member_id: 0x6b39ddb6
-    member_id: 0xcc3e84b3
-    member_id: 0x0cc22293
-    member_id: 0x4ab31b4a
-    member_id: 0xb9f075ea
-    member_id: 0xf817b136
-    member_id: 0x3b592428
-    member_id: 0x080c081c
-    member_id: 0xdf3c0c56
-    member_id: 0xb9631907
-    member_id: 0xfc09d4bc
-    member_id: 0xfbbd1e8b
-    member_id: 0x1b528380
-    member_id: 0x3bc29ba0
-    member_id: 0x98bedfdd
-    member_id: 0x3a775dad
-    member_id: 0x8a0c45b1
-    member_id: 0x7459b28d
-    member_id: 0x8479d13e
-    member_id: 0x1036f878
-    member_id: 0x37b05483
-    member_id: 0x6941fe7b
-    member_id: 0x96f92600
-    member_id: 0xa876f324
-    member_id: 0xd1704642
-    member_id: 0x72df7002
-    member_id: 0x7d191db0
-    member_id: 0x0e565e86
-    member_id: 0x9c38bf3f
-    member_id: 0xabc12557
-    member_id: 0x0a5757e0
-    member_id: 0x15769bab
-    member_id: 0xe5d6f8b7
-    member_id: 0x259c3c5b
-    member_id: 0xf9659de6
-    member_id: 0xfdf2a44b
-    member_id: 0x7dca8234
-    member_id: 0xc6010177
-    member_id: 0x3d27bdf2
-    member_id: 0xcf58aabb
+    member_id: 0x3d8ff538
+    member_id: 0xab284691
+    member_id: 0xc978fca5
+    member_id: 0x502797a0
+    member_id: 0x1548183f
+    member_id: 0xe37d9e4d
+    member_id: 0xbe75d5de
+    member_id: 0x6b39dba3
+    member_id: 0xcc3e8175
+    member_id: 0x0cc2230c
+    member_id: 0x4ab31a74
+    member_id: 0xb9f07fb3
+    member_id: 0xf817b5f8
+    member_id: 0x3b5921c0
+    member_id: 0x080c06a1
+    member_id: 0xdf3c0528
+    member_id: 0xb9631d57
+    member_id: 0xfc09da2a
+    member_id: 0xfbbd15d7
+    member_id: 0x1b528c1b
+    member_id: 0x3bc294c3
+    member_id: 0x98bed6e3
+    member_id: 0x3a77513d
+    member_id: 0x8a0c4237
+    member_id: 0x7459b8d0
+    member_id: 0x8479d899
+    member_id: 0x1036f297
+    member_id: 0x37b05b2b
+    member_id: 0x6941f628
+    member_id: 0x96f92bdf
+    member_id: 0xa876f3cd
+    member_id: 0xd170440c
+    member_id: 0x72df79a4
+    member_id: 0x7d191ee2
+    member_id: 0x0e565bcb
+    member_id: 0x9c38b803
+    member_id: 0xabc1233c
+    member_id: 0x0a575354
+    member_id: 0x157699d0
+    member_id: 0xe5d6f4fa
+    member_id: 0x259c3424
+    member_id: 0xf96593e1
+    member_id: 0xfdf2a290
+    member_id: 0x7dca8b9f
+    member_id: 0xc6010368
+    member_id: 0x3d27b0db
+    member_id: 0xcf58a524
   }
 }
 struct_union {
@@ -158317,7 +158323,7 @@ struct_union {
   kind: STRUCT
   name: "drm_crtc"
   definition {
-    bytesize: 1648
+    bytesize: 2160
     member_id: 0xce02e6f4
     member_id: 0x48cf6e4f
     member_id: 0xb58978c2
@@ -158339,17 +158345,17 @@ struct_union {
     member_id: 0x09501101
     member_id: 0x3b5d18c6
     member_id: 0x3f9847f3
-    member_id: 0x615d0e8a
-    member_id: 0x72c92793
-    member_id: 0xb4b13674
-    member_id: 0x0bf84ebd
-    member_id: 0xd1704b41
-    member_id: 0x52943a7f
-    member_id: 0xcbf39c4d
-    member_id: 0xccba22bc
-    member_id: 0xaaa238c7
-    member_id: 0x92c50b21
-    member_id: 0xe25720e8
+    member_id: 0x615d067f
+    member_id: 0x72c9264f
+    member_id: 0xb4b13499
+    member_id: 0x0bf8418e
+    member_id: 0xd170495b
+    member_id: 0x52943c6a
+    member_id: 0xcbf39595
+    member_id: 0xccba24a4
+    member_id: 0xaaa2325f
+    member_id: 0x92c50d97
+    member_id: 0xe2572a23
   }
 }
 struct_union {
@@ -159322,10 +159328,10 @@ struct_union {
   kind: STRUCT
   name: "drm_object_properties"
   definition {
-    bytesize: 1032
+    bytesize: 1544
     member_id: 0x65427f17
-    member_id: 0x3f7b1836
-    member_id: 0x0fa1dd87
+    member_id: 0x3f66a13f
+    member_id: 0x0fbc68c4
   }
 }
 struct_union {
@@ -159360,7 +159366,7 @@ struct_union {
   kind: STRUCT
   name: "drm_plane"
   definition {
-    bytesize: 1352
+    bytesize: 1864
     member_id: 0xce02e6f4
     member_id: 0xb58975e1
     member_id: 0x0ddfe772
@@ -159377,20 +159383,20 @@ struct_union {
     member_id: 0x3809b3ba
     member_id: 0x361dd2e9
     member_id: 0x3f98441c
-    member_id: 0x5c653d32
-    member_id: 0xad7c8083
-    member_id: 0x3b568aa8
-    member_id: 0x72dddf65
-    member_id: 0xed803001
-    member_id: 0x78fb6930
-    member_id: 0x310d484d
-    member_id: 0x2e6c2ebc
-    member_id: 0xc39dbad3
-    member_id: 0x0e64e829
-    member_id: 0x615d0ce8
-    member_id: 0x48d30c38
-    member_id: 0xa7404e75
-    member_id: 0x0d020679
+    member_id: 0x5c6534b6
+    member_id: 0xad7c8214
+    member_id: 0x3b568653
+    member_id: 0x72ddd747
+    member_id: 0xed8030ae
+    member_id: 0x78fb62fb
+    member_id: 0x310d4171
+    member_id: 0x2e6c28f8
+    member_id: 0xc39db189
+    member_id: 0x0e64e9c9
+    member_id: 0x615d02f5
+    member_id: 0x48d30c33
+    member_id: 0xa74046f1
+    member_id: 0x0d020057
   }
 }
 struct_union {
@@ -159768,16 +159774,16 @@ struct_union {
   kind: STRUCT
   name: "drm_writeback_connector"
   definition {
-    bytesize: 2488
+    bytesize: 3000
     member_id: 0x853678f4
-    member_id: 0x3b7df091
-    member_id: 0x29da4a74
-    member_id: 0x83d1ed48
-    member_id: 0xbd72f813
-    member_id: 0xcbf39414
-    member_id: 0xccba28cf
-    member_id: 0xaaa23003
-    member_id: 0x92c504b9
+    member_id: 0x3b7dfbc1
+    member_id: 0x29da43b1
+    member_id: 0x83d1e852
+    member_id: 0xbd72f190
+    member_id: 0xcbf39642
+    member_id: 0xccba2843
+    member_id: 0xaaa23e7c
+    member_id: 0x92c507b5
   }
 }
 struct_union {
@@ -168058,6 +168064,7 @@ struct_union {
     member_id: 0x4a965b63
     member_id: 0x0de573d8
     member_id: 0x2bc3997f
+    member_id: 0xed700362
   }
 }
 struct_union {
@@ -218831,7 +218838,7 @@ elf_symbol {
   name: "__devm_drm_dev_alloc"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xb5b754ae
+  crc: 0xbbbe631f
   type_id: 0x56f10608
   full_name: "__devm_drm_dev_alloc"
 }
@@ -218894,7 +218901,7 @@ elf_symbol {
   name: "__drm_atomic_helper_crtc_destroy_state"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x3d663b71
+  crc: 0xcc400a32
   type_id: 0x1e2ec9be
   full_name: "__drm_atomic_helper_crtc_destroy_state"
 }
@@ -218903,7 +218910,7 @@ elf_symbol {
   name: "__drm_atomic_helper_crtc_duplicate_state"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xfc451099
+  crc: 0xf0c75135
   type_id: 0x1c25e791
   full_name: "__drm_atomic_helper_crtc_duplicate_state"
 }
@@ -218912,7 +218919,7 @@ elf_symbol {
   name: "__drm_atomic_helper_crtc_reset"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x716766ac
+  crc: 0xa91cab81
   type_id: 0x1c25e791
   full_name: "__drm_atomic_helper_crtc_reset"
 }
@@ -218921,7 +218928,7 @@ elf_symbol {
   name: "__drm_atomic_helper_plane_duplicate_state"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xe1e456b1
+  crc: 0xf61b93df
   type_id: 0x16ebcbfa
   full_name: "__drm_atomic_helper_plane_duplicate_state"
 }
@@ -218948,7 +218955,7 @@ elf_symbol {
   name: "__drm_gem_destroy_shadow_plane_state"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xccbaa581
+  crc: 0x07f98eb2
   type_id: 0x125f41c1
   full_name: "__drm_gem_destroy_shadow_plane_state"
 }
@@ -218957,7 +218964,7 @@ elf_symbol {
   name: "__drm_gem_duplicate_shadow_plane_state"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xdaee2258
+  crc: 0xaef81592
   type_id: 0x167f089f
   full_name: "__drm_gem_duplicate_shadow_plane_state"
 }
@@ -218966,7 +218973,7 @@ elf_symbol {
   name: "__drm_gem_reset_shadow_plane"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x84928c2e
+  crc: 0x23cb6723
   type_id: 0x167f089f
   full_name: "__drm_gem_reset_shadow_plane"
 }
@@ -218993,7 +219000,7 @@ elf_symbol {
   name: "__drmm_add_action_or_reset"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x974e1333
+  crc: 0x4e66ee17
   type_id: 0x92a00fb3
   full_name: "__drmm_add_action_or_reset"
 }
@@ -219002,7 +219009,7 @@ elf_symbol {
   name: "__drmm_crtc_alloc_with_planes"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xb4062d3d
+  crc: 0xb960e007
   type_id: 0x5bba2c04
   full_name: "__drmm_crtc_alloc_with_planes"
 }
@@ -219011,7 +219018,7 @@ elf_symbol {
   name: "__drmm_universal_plane_alloc"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x1aafe6c3
+  crc: 0xb7999454
   type_id: 0x5bba39c6
   full_name: "__drmm_universal_plane_alloc"
 }
@@ -219020,7 +219027,7 @@ elf_symbol {
   name: "__drmm_workqueue_release"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x2c365504
+  crc: 0x98a55847
   type_id: 0x1e3b8bac
   full_name: "__drmm_workqueue_release"
 }
@@ -219421,7 +219428,7 @@ elf_symbol {
   name: "__platform_driver_register"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xccbe2f17
+  crc: 0xa324c57e
   type_id: 0x9b609a6d
   full_name: "__platform_driver_register"
 }
@@ -221461,7 +221468,7 @@ elf_symbol {
   name: "devm_request_threaded_irq"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xb9915282
+  crc: 0xe93c63cb
   type_id: 0x9c35eaa4
   full_name: "devm_request_threaded_irq"
 }
@@ -221876,7 +221883,7 @@ elf_symbol {
   name: "drm_add_modes_noedid"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xd533c340
+  crc: 0xa6d0bbf7
   type_id: 0x90eafe75
   full_name: "drm_add_modes_noedid"
 }
@@ -221885,7 +221892,7 @@ elf_symbol {
   name: "drm_atomic_add_affected_planes"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xfbb82f84
+  crc: 0xe262c0f3
   type_id: 0x950581be
   full_name: "drm_atomic_add_affected_planes"
 }
@@ -221894,7 +221901,7 @@ elf_symbol {
   name: "drm_atomic_get_crtc_state"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x84437c75
+  crc: 0xe0e74be7
   type_id: 0xefaef687
   full_name: "drm_atomic_get_crtc_state"
 }
@@ -221903,7 +221910,7 @@ elf_symbol {
   name: "drm_atomic_helper_check"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xb237754f
+  crc: 0x047bd5dc
   type_id: 0x93c5cc72
   full_name: "drm_atomic_helper_check"
 }
@@ -221912,7 +221919,7 @@ elf_symbol {
   name: "drm_atomic_helper_check_plane_state"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xfe5a7b51
+  crc: 0x64d37ef5
   type_id: 0x96d5902b
   full_name: "drm_atomic_helper_check_plane_state"
 }
@@ -221921,7 +221928,7 @@ elf_symbol {
   name: "drm_atomic_helper_check_wb_connector_state"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x6f978d28
+  crc: 0x5956a664
   type_id: 0x91698a42
   full_name: "drm_atomic_helper_check_wb_connector_state"
 }
@@ -221930,7 +221937,7 @@ elf_symbol {
   name: "drm_atomic_helper_cleanup_planes"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x9a17c189
+  crc: 0x603b51d0
   type_id: 0x1edd7ece
   full_name: "drm_atomic_helper_cleanup_planes"
 }
@@ -221939,7 +221946,7 @@ elf_symbol {
   name: "drm_atomic_helper_commit"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xb060bea5
+  crc: 0x392b0760
   type_id: 0x93de93a5
   full_name: "drm_atomic_helper_commit"
 }
@@ -221948,7 +221955,7 @@ elf_symbol {
   name: "drm_atomic_helper_commit_hw_done"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x255957d3
+  crc: 0x5753de6f
   type_id: 0x18d85efa
   full_name: "drm_atomic_helper_commit_hw_done"
 }
@@ -221957,7 +221964,7 @@ elf_symbol {
   name: "drm_atomic_helper_commit_modeset_disables"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x9a17c189
+  crc: 0x603b51d0
   type_id: 0x1edd7ece
   full_name: "drm_atomic_helper_commit_modeset_disables"
 }
@@ -221966,7 +221973,7 @@ elf_symbol {
   name: "drm_atomic_helper_commit_modeset_enables"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x9a17c189
+  crc: 0x603b51d0
   type_id: 0x1edd7ece
   full_name: "drm_atomic_helper_commit_modeset_enables"
 }
@@ -221975,7 +221982,7 @@ elf_symbol {
   name: "drm_atomic_helper_commit_planes"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xb206a87e
+  crc: 0xe7c21ce3
   type_id: 0x1eda71a1
   full_name: "drm_atomic_helper_commit_planes"
 }
@@ -221984,7 +221991,7 @@ elf_symbol {
   name: "drm_atomic_helper_connector_destroy_state"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x40d55c94
+  crc: 0x30ff0efb
   type_id: 0x1c470062
   full_name: "drm_atomic_helper_connector_destroy_state"
 }
@@ -221993,7 +222000,7 @@ elf_symbol {
   name: "drm_atomic_helper_connector_duplicate_state"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xe37393ab
+  crc: 0x726cfefa
   type_id: 0x67ae13ae
   full_name: "drm_atomic_helper_connector_duplicate_state"
 }
@@ -222002,7 +222009,7 @@ elf_symbol {
   name: "drm_atomic_helper_connector_reset"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x98924547
+  crc: 0x51a0c6fe
   type_id: 0x1cf53808
   full_name: "drm_atomic_helper_connector_reset"
 }
@@ -222011,7 +222018,7 @@ elf_symbol {
   name: "drm_atomic_helper_crtc_destroy_state"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xfc451099
+  crc: 0xf0c75135
   type_id: 0x1c25e791
   full_name: "drm_atomic_helper_crtc_destroy_state"
 }
@@ -222020,7 +222027,7 @@ elf_symbol {
   name: "drm_atomic_helper_crtc_duplicate_state"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xf6ad293c
+  crc: 0x300b339e
   type_id: 0xeb7d4b96
   full_name: "drm_atomic_helper_crtc_duplicate_state"
 }
@@ -222029,7 +222036,7 @@ elf_symbol {
   name: "drm_atomic_helper_crtc_reset"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xfcd11294
+  crc: 0x7bdf5e0c
   type_id: 0x1cce8e13
   full_name: "drm_atomic_helper_crtc_reset"
 }
@@ -222038,7 +222045,7 @@ elf_symbol {
   name: "drm_atomic_helper_damage_merged"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x169bc5d9
+  crc: 0x733bd6da
   type_id: 0xf35ef478
   full_name: "drm_atomic_helper_damage_merged"
 }
@@ -222047,7 +222054,7 @@ elf_symbol {
   name: "drm_atomic_helper_dirtyfb"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xacf873bd
+  crc: 0xb7f34568
   type_id: 0x91a92948
   full_name: "drm_atomic_helper_dirtyfb"
 }
@@ -222056,7 +222063,7 @@ elf_symbol {
   name: "drm_atomic_helper_disable_plane"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x74c4ab9e
+  crc: 0x0216b76b
   type_id: 0x9b45fcbe
   full_name: "drm_atomic_helper_disable_plane"
 }
@@ -222065,7 +222072,7 @@ elf_symbol {
   name: "drm_atomic_helper_fake_vblank"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x255957d3
+  crc: 0x5753de6f
   type_id: 0x18d85efa
   full_name: "drm_atomic_helper_fake_vblank"
 }
@@ -222074,7 +222081,7 @@ elf_symbol {
   name: "drm_atomic_helper_page_flip"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x2830ceda
+  crc: 0x001c2696
   type_id: 0x9116124f
   full_name: "drm_atomic_helper_page_flip"
 }
@@ -222083,7 +222090,7 @@ elf_symbol {
   name: "drm_atomic_helper_plane_destroy_state"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xe1e456b1
+  crc: 0xf61b93df
   type_id: 0x16ebcbfa
   full_name: "drm_atomic_helper_plane_destroy_state"
 }
@@ -222092,7 +222099,7 @@ elf_symbol {
   name: "drm_atomic_helper_plane_reset"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xc33aa61f
+  crc: 0xc54b950a
   type_id: 0x1653799a
   full_name: "drm_atomic_helper_plane_reset"
 }
@@ -222101,7 +222108,7 @@ elf_symbol {
   name: "drm_atomic_helper_set_config"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x2edbfa6b
+  crc: 0x7a42117c
   type_id: 0x9286b490
   full_name: "drm_atomic_helper_set_config"
 }
@@ -222110,7 +222117,7 @@ elf_symbol {
   name: "drm_atomic_helper_shutdown"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xf0f2eafc
+  crc: 0x59a845c3
   type_id: 0x1e597e38
   full_name: "drm_atomic_helper_shutdown"
 }
@@ -222119,7 +222126,7 @@ elf_symbol {
   name: "drm_atomic_helper_update_plane"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x5b36cb36
+  crc: 0xd9be969b
   type_id: 0x9b8350bf
   full_name: "drm_atomic_helper_update_plane"
 }
@@ -222128,7 +222135,7 @@ elf_symbol {
   name: "drm_atomic_helper_wait_for_flip_done"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x9a17c189
+  crc: 0x603b51d0
   type_id: 0x1edd7ece
   full_name: "drm_atomic_helper_wait_for_flip_done"
 }
@@ -222146,7 +222153,7 @@ elf_symbol {
   name: "drm_connector_attach_edid_property"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x05048c33
+  crc: 0x1f13a7b6
   type_id: 0x1cf53808
   full_name: "drm_connector_attach_edid_property"
 }
@@ -222155,7 +222162,7 @@ elf_symbol {
   name: "drm_connector_attach_encoder"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x55fa616c
+  crc: 0xe3bf1846
   type_id: 0x91565a49
   full_name: "drm_connector_attach_encoder"
 }
@@ -222164,7 +222171,7 @@ elf_symbol {
   name: "drm_connector_cleanup"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x05048c33
+  crc: 0x1f13a7b6
   type_id: 0x1cf53808
   full_name: "drm_connector_cleanup"
 }
@@ -222173,7 +222180,7 @@ elf_symbol {
   name: "drm_connector_init"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x0e61e0e3
+  crc: 0xed102435
   type_id: 0x9388ac32
   full_name: "drm_connector_init"
 }
@@ -222182,7 +222189,7 @@ elf_symbol {
   name: "drm_connector_register"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x4e9407e2
+  crc: 0xd94b1195
   type_id: 0x91ed8ab4
   full_name: "drm_connector_register"
 }
@@ -222191,7 +222198,7 @@ elf_symbol {
   name: "drm_connector_unregister"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x05048c33
+  crc: 0x1f13a7b6
   type_id: 0x1cf53808
   full_name: "drm_connector_unregister"
 }
@@ -222200,7 +222207,7 @@ elf_symbol {
   name: "drm_crtc_accurate_vblank_count"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x36a03ced
+  crc: 0x3b9cda85
   type_id: 0x5b8d0ccb
   full_name: "drm_crtc_accurate_vblank_count"
 }
@@ -222209,7 +222216,7 @@ elf_symbol {
   name: "drm_crtc_add_crc_entry"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xbb6079db
+  crc: 0x94a250a5
   type_id: 0x9064f8c2
   full_name: "drm_crtc_add_crc_entry"
 }
@@ -222218,7 +222225,7 @@ elf_symbol {
   name: "drm_crtc_arm_vblank_event"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x06a56866
+  crc: 0xe0a45f1a
   type_id: 0x1cb94c1c
   full_name: "drm_crtc_arm_vblank_event"
 }
@@ -222227,7 +222234,7 @@ elf_symbol {
   name: "drm_crtc_cleanup"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x1552b0d8
+  crc: 0x9cb7d8cc
   type_id: 0x1cce8e13
   full_name: "drm_crtc_cleanup"
 }
@@ -222236,7 +222243,7 @@ elf_symbol {
   name: "drm_crtc_enable_color_mgmt"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xb795d63c
+  crc: 0xd3aaf692
   type_id: 0x1e67551a
   full_name: "drm_crtc_enable_color_mgmt"
 }
@@ -222245,7 +222252,7 @@ elf_symbol {
   name: "drm_crtc_handle_vblank"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xbf670281
+  crc: 0xfc03d70d
   type_id: 0xf2f28484
   full_name: "drm_crtc_handle_vblank"
 }
@@ -222254,7 +222261,7 @@ elf_symbol {
   name: "drm_crtc_init_with_planes"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x557859b8
+  crc: 0x77fdf483
   type_id: 0x93820b25
   full_name: "drm_crtc_init_with_planes"
 }
@@ -222263,7 +222270,7 @@ elf_symbol {
   name: "drm_crtc_send_vblank_event"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x06a56866
+  crc: 0xe0a45f1a
   type_id: 0x1cb94c1c
   full_name: "drm_crtc_send_vblank_event"
 }
@@ -222272,7 +222279,7 @@ elf_symbol {
   name: "drm_crtc_vblank_crtc"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x57354cbb
+  crc: 0x04c4926e
   type_id: 0x94131d27
   full_name: "drm_crtc_vblank_crtc"
 }
@@ -222281,7 +222288,7 @@ elf_symbol {
   name: "drm_crtc_vblank_get"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xdcaf1196
+  crc: 0xb5f790b5
   type_id: 0x91d63caf
   full_name: "drm_crtc_vblank_get"
 }
@@ -222290,7 +222297,7 @@ elf_symbol {
   name: "drm_crtc_vblank_off"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x96a2ced0
+  crc: 0xe7fb1d72
   type_id: 0x1cce8e13
   full_name: "drm_crtc_vblank_off"
 }
@@ -222299,7 +222306,7 @@ elf_symbol {
   name: "drm_crtc_vblank_on"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x96a2ced0
+  crc: 0xe7fb1d72
   type_id: 0x1cce8e13
   full_name: "drm_crtc_vblank_on"
 }
@@ -222308,7 +222315,7 @@ elf_symbol {
   name: "drm_crtc_vblank_put"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x96a2ced0
+  crc: 0xe7fb1d72
   type_id: 0x1cce8e13
   full_name: "drm_crtc_vblank_put"
 }
@@ -222317,7 +222324,7 @@ elf_symbol {
   name: "drm_cvt_mode"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x51991345
+  crc: 0x99cbea8c
   type_id: 0xc6a0fca0
   full_name: "drm_cvt_mode"
 }
@@ -222326,7 +222333,7 @@ elf_symbol {
   name: "drm_debugfs_add_files"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x1184b949
+  crc: 0xe6823212
   type_id: 0x1ea3aef3
   full_name: "drm_debugfs_add_files"
 }
@@ -222335,7 +222342,7 @@ elf_symbol {
   name: "drm_debugfs_create_files"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x76a4769b
+  crc: 0x543c68ab
   type_id: 0x1f0d7714
   full_name: "drm_debugfs_create_files"
 }
@@ -222344,7 +222351,7 @@ elf_symbol {
   name: "drm_dev_alloc"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x0abc149a
+  crc: 0xf050dc55
   type_id: 0xdf6c95f8
   full_name: "drm_dev_alloc"
 }
@@ -222353,7 +222360,7 @@ elf_symbol {
   name: "drm_dev_enter"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x7261c266
+  crc: 0xa7d2e107
   type_id: 0xf028149a
   full_name: "drm_dev_enter"
 }
@@ -222371,7 +222378,7 @@ elf_symbol {
   name: "drm_dev_get"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xd96b8fd6
+  crc: 0xbd856fea
   type_id: 0x1e597e38
   full_name: "drm_dev_get"
 }
@@ -222389,7 +222396,7 @@ elf_symbol {
   name: "drm_dev_put"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xd96b8fd6
+  crc: 0xbd856fea
   type_id: 0x1e597e38
   full_name: "drm_dev_put"
 }
@@ -222398,7 +222405,7 @@ elf_symbol {
   name: "drm_dev_register"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x499aeb08
+  crc: 0xc80d3577
   type_id: 0x938c1916
   full_name: "drm_dev_register"
 }
@@ -222407,7 +222414,7 @@ elf_symbol {
   name: "drm_dev_unplug"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xd96b8fd6
+  crc: 0xbd856fea
   type_id: 0x1e597e38
   full_name: "drm_dev_unplug"
 }
@@ -222416,7 +222423,7 @@ elf_symbol {
   name: "drm_dev_unregister"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xd96b8fd6
+  crc: 0xbd856fea
   type_id: 0x1e597e38
   full_name: "drm_dev_unregister"
 }
@@ -222425,7 +222432,7 @@ elf_symbol {
   name: "drm_edid_connector_add_modes"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x04e2335c
+  crc: 0xe7115d69
   type_id: 0x91ed8ab4
   full_name: "drm_edid_connector_add_modes"
 }
@@ -222434,7 +222441,7 @@ elf_symbol {
   name: "drm_edid_connector_update"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x99f8fb70
+  crc: 0x833cb600
   type_id: 0x913b61f7
   full_name: "drm_edid_connector_update"
 }
@@ -222452,7 +222459,7 @@ elf_symbol {
   name: "drm_edid_read_custom"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x474e7108
+  crc: 0x76906523
   type_id: 0xadcc121f
   full_name: "drm_edid_read_custom"
 }
@@ -222461,7 +222468,7 @@ elf_symbol {
   name: "drm_event_reserve_init"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x1b6889db
+  crc: 0x5306a776
   type_id: 0x930bf787
   full_name: "drm_event_reserve_init"
 }
@@ -222497,7 +222504,7 @@ elf_symbol {
   name: "drm_framebuffer_init"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xc2607fe6
+  crc: 0xcd75b6d6
   type_id: 0x93898074
   full_name: "drm_framebuffer_init"
 }
@@ -222506,7 +222513,7 @@ elf_symbol {
   name: "drm_gem_create_mmap_offset"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x557284aa
+  crc: 0x10121765
   type_id: 0x9398dfdf
   full_name: "drm_gem_create_mmap_offset"
 }
@@ -222551,7 +222558,7 @@ elf_symbol {
   name: "drm_gem_dumb_map_offset"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x364c0583
+  crc: 0x7f914b6e
   type_id: 0x99e7b457
   full_name: "drm_gem_dumb_map_offset"
 }
@@ -222560,7 +222567,7 @@ elf_symbol {
   name: "drm_gem_fb_create"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x30b10cab
+  crc: 0x4ed042d7
   type_id: 0xa80d2e38
   full_name: "drm_gem_fb_create"
 }
@@ -222569,7 +222576,7 @@ elf_symbol {
   name: "drm_gem_fb_create_handle"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xffac828a
+  crc: 0xc73ea6bc
   type_id: 0x91bfa9d8
   full_name: "drm_gem_fb_create_handle"
 }
@@ -222578,7 +222585,7 @@ elf_symbol {
   name: "drm_gem_fb_destroy"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xd3862e31
+  crc: 0x50c5cc71
   type_id: 0x1cea7cc2
   full_name: "drm_gem_fb_destroy"
 }
@@ -222587,7 +222594,7 @@ elf_symbol {
   name: "drm_gem_fb_vmap"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xa2825aa0
+  crc: 0x4eae9047
   type_id: 0x9101618a
   full_name: "drm_gem_fb_vmap"
 }
@@ -222596,7 +222603,7 @@ elf_symbol {
   name: "drm_gem_fb_vunmap"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x3d46f976
+  crc: 0xb3e809bb
   type_id: 0x1c1615a0
   full_name: "drm_gem_fb_vunmap"
 }
@@ -222605,7 +222612,7 @@ elf_symbol {
   name: "drm_gem_free_mmap_offset"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xe81d6c65
+  crc: 0xea3c660f
   type_id: 0x1e806d63
   full_name: "drm_gem_free_mmap_offset"
 }
@@ -222614,7 +222621,7 @@ elf_symbol {
   name: "drm_gem_handle_create"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x237bd783
+  crc: 0x7a1de88e
   type_id: 0x99d6eb87
   full_name: "drm_gem_handle_create"
 }
@@ -222623,7 +222630,7 @@ elf_symbol {
   name: "drm_gem_lock_reservations"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xc168f6db
+  crc: 0x1d46590a
   type_id: 0x9d356d81
   full_name: "drm_gem_lock_reservations"
 }
@@ -222677,7 +222684,7 @@ elf_symbol {
   name: "drm_gem_object_lookup"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x5200596a
+  crc: 0x4cc563b0
   type_id: 0x010530e2
   full_name: "drm_gem_object_lookup"
 }
@@ -222686,7 +222693,7 @@ elf_symbol {
   name: "drm_gem_object_release"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xe81d6c65
+  crc: 0xea3c660f
   type_id: 0x1e806d63
   full_name: "drm_gem_object_release"
 }
@@ -222695,7 +222702,7 @@ elf_symbol {
   name: "drm_gem_plane_helper_prepare_fb"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x1f11ed94
+  crc: 0x033ed188
   type_id: 0x9bf37946
   full_name: "drm_gem_plane_helper_prepare_fb"
 }
@@ -222704,7 +222711,7 @@ elf_symbol {
   name: "drm_gem_prime_import"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x1223c495
+  crc: 0xe3c8f21b
   type_id: 0x085aa0e0
   full_name: "drm_gem_prime_import"
 }
@@ -222713,7 +222720,7 @@ elf_symbol {
   name: "drm_gem_private_object_init"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xe81075a4
+  crc: 0xde26d550
   type_id: 0x1e85f0ad
   full_name: "drm_gem_private_object_init"
 }
@@ -222839,7 +222846,7 @@ elf_symbol {
   name: "drm_gem_unlock_reservations"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x2bc829a9
+  crc: 0x000aa7aa
   type_id: 0x102ddf3d
   full_name: "drm_gem_unlock_reservations"
 }
@@ -222875,7 +222882,7 @@ elf_symbol {
   name: "drm_helper_hpd_irq_event"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x83ea25d7
+  crc: 0x9f715861
   type_id: 0xf06574af
   full_name: "drm_helper_hpd_irq_event"
 }
@@ -222884,7 +222891,7 @@ elf_symbol {
   name: "drm_helper_mode_fill_fb_struct"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x8eec4834
+  crc: 0x6e760b1a
   type_id: 0x1e93de02
   full_name: "drm_helper_mode_fill_fb_struct"
 }
@@ -222893,7 +222900,7 @@ elf_symbol {
   name: "drm_helper_probe_single_connector_modes"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x33e07e5c
+  crc: 0xaf6657b1
   type_id: 0x919a7322
   full_name: "drm_helper_probe_single_connector_modes"
 }
@@ -222911,7 +222918,7 @@ elf_symbol {
   name: "drm_kms_helper_hotplug_event"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xc90e6102
+  crc: 0x869993ca
   type_id: 0x1e597e38
   full_name: "drm_kms_helper_hotplug_event"
 }
@@ -222965,7 +222972,7 @@ elf_symbol {
   name: "drm_mode_config_reset"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xc87196ac
+  crc: 0x556bcfc4
   type_id: 0x1e597e38
   full_name: "drm_mode_config_reset"
 }
@@ -222974,7 +222981,7 @@ elf_symbol {
   name: "drm_mode_crtc_set_gamma_size"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xad3dddf4
+  crc: 0x2663faed
   type_id: 0x904abfe3
   full_name: "drm_mode_crtc_set_gamma_size"
 }
@@ -222983,7 +222990,7 @@ elf_symbol {
   name: "drm_mode_object_get"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x7188514d
+  crc: 0x3bfce319
   type_id: 0x1cab6a11
   full_name: "drm_mode_object_get"
 }
@@ -222992,7 +222999,7 @@ elf_symbol {
   name: "drm_mode_object_put"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x7188514d
+  crc: 0x3bfce319
   type_id: 0x1cab6a11
   full_name: "drm_mode_object_put"
 }
@@ -223001,7 +223008,7 @@ elf_symbol {
   name: "drm_mode_probed_add"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xdc250cc4
+  crc: 0x49f90c25
   type_id: 0x1c5ec399
   full_name: "drm_mode_probed_add"
 }
@@ -223019,7 +223026,7 @@ elf_symbol {
   name: "drm_plane_create_color_properties"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xaad0d6a8
+  crc: 0x5181ecb0
   type_id: 0x985d3db9
   full_name: "drm_plane_create_color_properties"
 }
@@ -223028,7 +223035,7 @@ elf_symbol {
   name: "drm_plane_create_rotation_property"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x7f23cccc
+  crc: 0xae01e809
   type_id: 0x9a4cbfe7
   full_name: "drm_plane_create_rotation_property"
 }
@@ -223037,7 +223044,7 @@ elf_symbol {
   name: "drm_plane_enable_fb_damage_clips"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x617630b2
+  crc: 0x16b69e30
   type_id: 0x1653799a
   full_name: "drm_plane_enable_fb_damage_clips"
 }
@@ -223082,7 +223089,7 @@ elf_symbol {
   name: "drm_send_event"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xe736d100
+  crc: 0xa80411c0
   type_id: 0x1e4577e0
   full_name: "drm_send_event"
 }
@@ -223091,7 +223098,7 @@ elf_symbol {
   name: "drm_set_preferred_mode"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xc6305be9
+  crc: 0xe67d5b9a
   type_id: 0x1d707370
   full_name: "drm_set_preferred_mode"
 }
@@ -223100,7 +223107,7 @@ elf_symbol {
   name: "drm_simple_encoder_init"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x2d2c7490
+  crc: 0x236418c0
   type_id: 0x93e3d44d
   full_name: "drm_simple_encoder_init"
 }
@@ -223118,7 +223125,7 @@ elf_symbol {
   name: "drm_syncobj_find"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x07986539
+  crc: 0xc3a87b84
   type_id: 0xe211074d
   full_name: "drm_syncobj_find"
 }
@@ -223127,7 +223134,7 @@ elf_symbol {
   name: "drm_syncobj_find_fence"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x876604e2
+  crc: 0x3b751c7a
   type_id: 0x9a3bbebc
   full_name: "drm_syncobj_find_fence"
 }
@@ -223154,7 +223161,7 @@ elf_symbol {
   name: "drm_vblank_init"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x09af72aa
+  crc: 0xb38bdcc9
   type_id: 0x9257d91c
   full_name: "drm_vblank_init"
 }
@@ -223163,7 +223170,7 @@ elf_symbol {
   name: "drm_writeback_queue_job"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xdc6a45c3
+  crc: 0x9c28fcba
   type_id: 0x1be9f38e
   full_name: "drm_writeback_queue_job"
 }
@@ -223172,7 +223179,7 @@ elf_symbol {
   name: "drm_writeback_signal_completion"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xb9c5eef3
+  crc: 0x7fbeab5b
   type_id: 0x1ac748a8
   full_name: "drm_writeback_signal_completion"
 }
@@ -223181,7 +223188,7 @@ elf_symbol {
   name: "drmm_connector_init"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x586bb5cd
+  crc: 0x81b2d2b9
   type_id: 0x9388a514
   full_name: "drmm_connector_init"
 }
@@ -223190,7 +223197,7 @@ elf_symbol {
   name: "drmm_encoder_init"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x15de9b89
+  crc: 0xcb03cbb5
   type_id: 0x93f7ef8a
   full_name: "drmm_encoder_init"
 }
@@ -223199,7 +223206,7 @@ elf_symbol {
   name: "drmm_kfree"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xdb365b0d
+  crc: 0xba621b4f
   type_id: 0x1e3b8bac
   full_name: "drmm_kfree"
 }
@@ -223208,7 +223215,7 @@ elf_symbol {
   name: "drmm_kmalloc"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xf74e29b4
+  crc: 0xabc4858e
   type_id: 0x5bbb224c
   full_name: "drmm_kmalloc"
 }
@@ -223217,7 +223224,7 @@ elf_symbol {
   name: "drmm_mode_config_init"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xbd22c27b
+  crc: 0xc7356859
   type_id: 0x9341cc84
   full_name: "drmm_mode_config_init"
 }
@@ -223226,7 +223233,7 @@ elf_symbol {
   name: "drmm_writeback_connector_init"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x6ebe9bbd
+  crc: 0xaa4508c5
   type_id: 0x93f36982
   full_name: "drmm_writeback_connector_init"
 }
@@ -223622,7 +223629,7 @@ elf_symbol {
   name: "gpiod_get_optional"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x773d1a81
+  crc: 0x48b5d5c3
   type_id: 0x5f272d07
   full_name: "gpiod_get_optional"
 }
@@ -223631,7 +223638,7 @@ elf_symbol {
   name: "gpiod_put"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xfd751379
+  crc: 0xd0a5443d
   type_id: 0x19c0791f
   full_name: "gpiod_put"
 }
@@ -223640,7 +223647,7 @@ elf_symbol {
   name: "gpiod_set_value_cansleep"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x07e3d76b
+  crc: 0x1808e279
   type_id: 0x954448ef
   full_name: "gpiod_set_value_cansleep"
 }
@@ -224090,7 +224097,7 @@ elf_symbol {
   name: "iommu_get_domain_for_dev"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xbe245414
+  crc: 0x4edf15b2
   type_id: 0xe7724f97
   full_name: "iommu_get_domain_for_dev"
 }
@@ -225722,7 +225729,7 @@ elf_symbol {
   name: "of_irq_get_byname"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x8236b611
+  crc: 0xee7b9d13
   type_id: 0x90646116
   full_name: "of_irq_get_byname"
 }
@@ -225938,7 +225945,7 @@ elf_symbol {
   name: "pci_disable_device"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x8e0a9fd2
+  crc: 0x7da9d87b
   type_id: 0x14e1f000
   full_name: "pci_disable_device"
 }
@@ -225956,7 +225963,7 @@ elf_symbol {
   name: "pci_enable_device"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x8a7846a7
+  crc: 0x86268e79
   type_id: 0x99f942bc
   full_name: "pci_enable_device"
 }
@@ -225983,7 +225990,7 @@ elf_symbol {
   name: "pci_release_region"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x999c8139
+  crc: 0xf77923fb
   type_id: 0x157d734c
   full_name: "pci_release_region"
 }
@@ -225992,7 +225999,7 @@ elf_symbol {
   name: "pci_request_region"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x3facc792
+  crc: 0x41a9843c
   type_id: 0x986a45dd
   full_name: "pci_request_region"
 }
@@ -226080,7 +226087,7 @@ elf_symbol {
   name: "platform_bus"
   is_defined: true
   symbol_type: OBJECT
-  crc: 0x9f6593be
+  crc: 0xe3d711ab
   type_id: 0x23230326
   full_name: "platform_bus"
 }
@@ -226089,7 +226096,7 @@ elf_symbol {
   name: "platform_device_add"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xefb04562
+  crc: 0x56c12b5d
   type_id: 0x924d155a
   full_name: "platform_device_add"
 }
@@ -226098,7 +226105,7 @@ elf_symbol {
   name: "platform_device_add_data"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xf9886667
+  crc: 0x74fa6346
   type_id: 0x92946457
   full_name: "platform_device_add_data"
 }
@@ -226107,7 +226114,7 @@ elf_symbol {
   name: "platform_device_alloc"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x20434349
+  crc: 0x2ee29b93
   type_id: 0xc748ecf5
   full_name: "platform_device_alloc"
 }
@@ -226116,7 +226123,7 @@ elf_symbol {
   name: "platform_device_del"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xca17dd86
+  crc: 0x0ec1412d
   type_id: 0x1f55a7e6
   full_name: "platform_device_del"
 }
@@ -226125,7 +226132,7 @@ elf_symbol {
   name: "platform_device_put"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xca17dd86
+  crc: 0x0ec1412d
   type_id: 0x1f55a7e6
   full_name: "platform_device_put"
 }
@@ -226134,7 +226141,7 @@ elf_symbol {
   name: "platform_device_register_full"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xf23efe22
+  crc: 0x90f05d13
   type_id: 0xc5663ffe
   full_name: "platform_device_register_full"
 }
@@ -226143,7 +226150,7 @@ elf_symbol {
   name: "platform_device_unregister"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xca17dd86
+  crc: 0x0ec1412d
   type_id: 0x1f55a7e6
   full_name: "platform_device_unregister"
 }
@@ -226152,7 +226159,7 @@ elf_symbol {
   name: "platform_driver_unregister"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x0c79431e
+  crc: 0xb14bcd15
   type_id: 0x1654b7a0
   full_name: "platform_driver_unregister"
 }
@@ -226161,7 +226168,7 @@ elf_symbol {
   name: "platform_get_irq"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0x3d618f20
+  crc: 0xfbabc19c
   type_id: 0x935b00c2
   full_name: "platform_get_irq"
 }
@@ -226170,7 +226177,7 @@ elf_symbol {
   name: "platform_get_resource"
   is_defined: true
   symbol_type: FUNCTION
-  crc: 0xca5b51f5
+  crc: 0x6152caed
   type_id: 0xcf28148d
   full_name: "platform_get_resource"
 }
