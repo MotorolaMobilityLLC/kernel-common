@@ -232,6 +232,10 @@ DECLARE_RESTRICTED_HOOK(android_rvh_check_preempt_wakeup_fair,
 			int wake_flags, struct sched_entity *se, struct sched_entity *pse),
 	TP_ARGS(rq, p, preempt, nopreempt, wake_flags, se, pse), 1);
 
+DECLARE_RESTRICTED_HOOK(android_rvh_update_deadline,
+	TP_PROTO(struct cfs_rq *cfs_rq, struct sched_entity *se, bool *skip_preempt),
+	TP_ARGS(cfs_rq, se, skip_preempt), 1);
+
 DECLARE_RESTRICTED_HOOK(android_rvh_set_cpus_allowed_by_task,
 	TP_PROTO(const struct cpumask *cpu_valid_mask, const struct cpumask *new_mask,
 		 struct task_struct *p, unsigned int *dest_cpu),
@@ -242,8 +246,8 @@ DECLARE_RESTRICTED_HOOK(android_rvh_do_sched_yield,
 	TP_ARGS(rq), 1);
 
 DECLARE_RESTRICTED_HOOK(android_rvh_before_do_sched_yield,
-	TP_PROTO(long *unused),
-	TP_ARGS(unused), 1);
+	TP_PROTO(long *skip),
+	TP_ARGS(skip), 1);
 
 DECLARE_HOOK(android_vh_free_task,
 	TP_PROTO(struct task_struct *p),
@@ -341,7 +345,6 @@ DECLARE_HOOK(android_vh_scx_set_cpus_allowed,
 DECLARE_HOOK(android_vh_scx_task_switch_finish,
 	TP_PROTO(struct task_struct *p, int enable),
 	TP_ARGS(p, enable));
-
 DECLARE_HOOK(android_vh_switching_to_scx,
 	TP_PROTO(struct rq *rq, struct task_struct *p),
 	TP_ARGS(rq, p));
