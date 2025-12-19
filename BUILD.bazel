@@ -209,8 +209,12 @@ filegroup(
     srcs = [
         # keep sorted
         "gki/aarch64/symbols/db845c",
+        "gki/aarch64/symbols/exynos",
+        "gki/aarch64/symbols/honor",
         "gki/aarch64/symbols/kunit",
         "gki/aarch64/symbols/pixel",
+        "gki/aarch64/symbols/qcom",
+        "gki/aarch64/symbols/unisoc",
         "gki/aarch64/symbols/virtual_device",
     ],
     visibility = ["//visibility:public"],
@@ -243,7 +247,7 @@ common_kernel(
     modules_superset = get_gki_modules_superset("arm64") + get_kunit_modules_superset("arm64"),
     protected_module_names_list = ":gki_aarch64_protected_module_names",
     system_dlkm_extra_archive_files = [":generate_gki_module_info_arm64"],
-    trim_nonlisted_kmi = False,
+    trim_nonlisted_kmi = True,
     visibility = ["//visibility:public"],
 )
 
@@ -273,7 +277,7 @@ common_kernel(
     page_size = "16k",
     protected_module_names_list = ":gki_aarch64_protected_module_names",
     system_dlkm_extra_archive_files = [":generate_gki_module_info_arm64"],
-    trim_nonlisted_kmi = False,
+    trim_nonlisted_kmi = True,
     visibility = ["//visibility:public"],
 )
 
@@ -331,7 +335,7 @@ common_kernel(
     modules_superset = get_gki_modules_superset("x86_64") + get_kunit_modules_superset("x86_64"),
     protected_module_names_list = ":gki_x86_64_protected_module_names",
     system_dlkm_extra_archive_files = [":generate_gki_module_info_x86_64"],
-    trim_nonlisted_kmi = False,
+    trim_nonlisted_kmi = True,
     visibility = ["//visibility:public"],
 )
 
@@ -1487,6 +1491,26 @@ ddk_headers(
     visibility = ["//visibility:private"],
 )
 
+# Headers needed by ipu6-psys
+ddk_headers(
+    name = "ipu6_headers",
+    hdrs = [
+        "drivers/media/pci/intel/ipu6/ipu6.h",
+        "drivers/media/pci/intel/ipu6/ipu6-bus.h",
+        "drivers/media/pci/intel/ipu6/ipu6-buttress.h",
+        "drivers/media/pci/intel/ipu6/ipu6-cpd.h",
+        "drivers/media/pci/intel/ipu6/ipu6-dma.h",
+        "drivers/media/pci/intel/ipu6/ipu6-fw-com.h",
+        "drivers/media/pci/intel/ipu6/ipu6-mmu.h",
+        "drivers/media/pci/intel/ipu6/ipu6-platform-buttress-regs.h",
+        "drivers/media/pci/intel/ipu6/ipu6-platform-regs.h",
+    ],
+    linux_includes = [
+        "drivers/media/pci/intel/ipu6",
+    ],
+    visibility = ["//visibility:private"],
+)
+
 # DDK headers allowlist. This is the list of all headers and include
 # directories that are safe to use in DDK modules.
 ddk_headers(
@@ -1554,6 +1578,7 @@ ddk_headers(
     hdrs = [
         ":all_headers_allowlist_common_globs",
         ":all_headers_allowlist_x86_64_globs",
+        ":ipu6_headers",
     ],
     # The list of include directories where source files can #include headers
     # from. In other words, these are the `-I` option to the C compiler.
