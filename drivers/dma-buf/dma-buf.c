@@ -412,7 +412,7 @@ long dma_buf_set_name(struct dma_buf *dmabuf, const char *name)
 
 	return 0;
 }
-EXPORT_SYMBOL_GPL(dma_buf_set_name);
+EXPORT_SYMBOL_NS_GPL(dma_buf_set_name, "DMA_BUF");
 
 static long dma_buf_set_name_user(struct dma_buf *dmabuf, const char __user *buf)
 {

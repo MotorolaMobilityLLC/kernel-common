@@ -210,12 +210,16 @@ filegroup(
         # keep sorted
         "gki/aarch64/symbols/db845c",
         "gki/aarch64/symbols/exynos",
+        "gki/aarch64/symbols/exynosauto",
+        "gki/aarch64/symbols/galaxy",
         "gki/aarch64/symbols/honor",
         "gki/aarch64/symbols/kunit",
+        "gki/aarch64/symbols/mtk",
         "gki/aarch64/symbols/pixel",
         "gki/aarch64/symbols/qcom",
         "gki/aarch64/symbols/unisoc",
         "gki/aarch64/symbols/virtual_device",
+        "gki/aarch64/symbols/xiaomi",
     ],
     visibility = ["//visibility:public"],
 )
@@ -303,6 +307,7 @@ filegroup(
     name = "x86_64_additional_kmi_symbol_lists",
     srcs = [
         # keep sorted
+        "gki/x86_64/symbols/desktop",
         "gki/x86_64/symbols/kunit",
         "gki/x86_64/symbols/virtual_device",
     ],
@@ -1471,6 +1476,23 @@ ddk_headers(
 # Implementation details for DDK headers. The targets below cannot be directly
 # depended on by DDK modules.
 
+# Headers for building pKVM modules. They are for pKVM only so not added to
+# all_headers_aarch64.
+ddk_headers(
+    name = "pkvm_headers_aarch64",
+    hdrs = [
+        "arch/arm64/kvm/hyp/include/module/nvhe/define_events.h",
+        "arch/arm64/kvm/hyp/include/module/nvhe/trace.h",
+        "arch/arm64/kvm/hyp/include/nvhe/alloc_mgt.h",
+    ],
+    includes = [
+        # LINT.IfChange(pkvm_includes)
+        "arch/arm64/kvm/hyp/include/module",
+        # LINT.ThenChange(/arch/arm64/kvm/hyp/nvhe/Makefile.module:includes)
+    ],
+    visibility = ["//visibility:private"],
+)
+
 # Headers needed to include drivers/usb/host/xhci.h.
 ddk_headers(
     name = "xhci_headers",
@@ -1533,6 +1555,7 @@ ddk_headers(
         ":all_headers_allowlist_aarch64_globs",
         ":all_headers_allowlist_common_globs",
         ":all_headers_allowlist_exynos",
+        ":pkvm_headers_aarch64",
         ":xhci_headers",
     ],
     # The list of include directories where source files can #include headers

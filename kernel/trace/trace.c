@@ -10712,6 +10712,7 @@ void
 trace_printk_seq(struct trace_seq *s)
 {
 	bool dump_printk = true;
+
 	/* Probably should print a warning here. */
 	if (s->seq.len >= TRACE_MAX_PRINT)
 		s->seq.len = TRACE_MAX_PRINT;
