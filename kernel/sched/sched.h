@@ -1195,6 +1195,7 @@ struct rq {
 	u64			clock;
 	/* Ensure that all clocks are in the same cache line */
 	u64			clock_task ____cacheline_aligned;
+	u64			clock_task_mult;
 	u64			clock_pelt;
 	unsigned long		lost_idle_time;
 	u64			clock_pelt_idle;
@@ -3862,15 +3863,6 @@ bool task_is_pushable(struct rq *rq, struct task_struct *p, int cpu)
 	return false;
 }
 
-#ifdef CONFIG_RT_SOFTIRQ_AWARE_SCHED
-extern bool cpu_busy_with_softirqs(int cpu);
-#else
-static inline bool cpu_busy_with_softirqs(int cpu)
-{
-	return false;
-}
-#endif /* CONFIG_RT_SOFTIRQ_AWARE_SCHED */
-
 #ifdef CONFIG_RT_MUTEXES
 
 static inline int __rt_effective_prio(struct task_struct *pi_task, int prio)
@@ -3935,5 +3927,14 @@ void sched_enq_and_set_task(struct sched_enq_and_set_ctx *ctx);
 #include "ext.h"
 
 extern void set_next_entity(struct cfs_rq *cfs_rq, struct sched_entity *se);
+
+#ifdef CONFIG_RT_SOFTIRQ_AWARE_SCHED
+extern bool cpu_busy_with_softirqs(int cpu);
+#else
+static inline bool cpu_busy_with_softirqs(int cpu)
+{
+	return false;
+}
+#endif /* CONFIG_RT_SOFTIRQ_AWARE_SCHED */
 
 #endif /* _KERNEL_SCHED_SCHED_H */
