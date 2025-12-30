@@ -1,5 +1,7 @@
   __tracepoint_android_vh_security_audit_log_setid
   __traceiter_android_vh_security_audit_log_setid
+  __traceiter_android_vh_sk_alloc
+  __tracepoint_android_vh_sk_alloc
   __traceiter_android_vh_tcp_v4_connect
   __tracepoint_android_vh_tcp_v4_connect
   __traceiter_android_vh_tcp_v6_connect
@@ -161,6 +163,8 @@
   __tracepoint_android_vh_test_clear_look_around_ref
   __traceiter_android_vh_killed_process
   __tracepoint_android_vh_killed_process
+  __traceiter_android_vh_thaw_killed_process
+  __tracepoint_android_vh_thaw_killed_process
   __traceiter_android_vh_free_unref_page_bypass
   __tracepoint_android_vh_free_unref_page_bypass
   __traceiter_android_vh_kvmalloc_node_use_vmalloc
@@ -195,6 +199,8 @@
   __traceiter_ufshcd_profile_clk_scaling
   __tracepoint_ufshcd_profile_clk_gating
   __traceiter_ufshcd_profile_clk_gating
+  __traceiter_android_rvh_cpuinfo_c_show
+  __tracepoint_android_rvh_cpuinfo_c_show
   __tracepoint_scsi_dispatch_cmd_start
   __traceiter_scsi_dispatch_cmd_start
   __tracepoint_scsi_dispatch_cmd_done
