@@ -9,8 +9,6 @@
 
 #include <trace/hooks/vendor_hooks.h>
 
-struct trace_seq;
-
 DECLARE_HOOK(android_vh_ftrace_oops_enter,
 	TP_PROTO(bool *ftrace_check),
 	TP_ARGS(ftrace_check));
@@ -19,17 +17,13 @@ DECLARE_HOOK(android_vh_ftrace_oops_exit,
 	TP_PROTO(bool *ftrace_check),
 	TP_ARGS(ftrace_check));
 
-DECLARE_HOOK(android_vh_ftrace_size_check,
-	TP_PROTO(unsigned long size, bool *ftrace_check),
-	TP_ARGS(size, ftrace_check));
+DECLARE_HOOK(android_vh_ftrace_format_check,
+	TP_PROTO(bool *ftrace_check),
+	TP_ARGS(ftrace_check));
 
 DECLARE_HOOK(android_vh_ftrace_dump_buffer,
 	TP_PROTO(struct trace_seq *trace_buf, bool *dump_printk),
 	TP_ARGS(trace_buf, dump_printk));
-
-DECLARE_HOOK(android_vh_ftrace_format_check,
-	TP_PROTO(bool *ftrace_check),
-	TP_ARGS(ftrace_check));
 
 #endif /* _TRACE_HOOK_FTRACE_DUMP_H */
 /* This part must be outside protection */

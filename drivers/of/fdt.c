@@ -1114,13 +1114,10 @@ int __init early_init_dt_scan_chosen(char *cmdline)
 	if (p != NULL && l > 0) {
 		if (concat_cmdline) {
 			int cmdline_len;
-			int copy_len;
 			strlcat(cmdline, " ", COMMAND_LINE_SIZE);
 			cmdline_len = strlen(cmdline);
-			copy_len = COMMAND_LINE_SIZE - cmdline_len - 1;
-			copy_len = min((int)l, copy_len);
-			strncpy(cmdline + cmdline_len, p, copy_len);
-			cmdline[cmdline_len + copy_len] = '\0';
+			strscpy(cmdline + cmdline_len, p,
+				min((int)l, COMMAND_LINE_SIZE - cmdline_len));
 		} else {
 			strscpy(cmdline, p, min(l, COMMAND_LINE_SIZE));
 		}
