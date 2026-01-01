@@ -385,6 +385,10 @@ int __pkvm_guest_relinquish_to_host(struct pkvm_hyp_vcpu *vcpu,
 	addr = ALIGN_DOWN(ipa, kvm_granule_size(level));
 	phys = kvm_pte_to_phys(pte);
 	phys += ipa - addr;
+	if (!addr_is_memory(phys)) {
+		ret = -EPERM;
+		goto end;
+	}
 	/* page might be used for DMA! */
 	if (hyp_page_count(hyp_phys_to_virt(phys))) {
 		ret = -EBUSY;
@@ -1890,7 +1894,7 @@ int pkvm_get_guest_pa_request(struct pkvm_hyp_vcpu *hyp_vcpu, u64 ipa,
 		return -EPERM;
 
 	*out_pa = kvm_pte_to_phys(pte);
-	*out_pa |= (ipa & kvm_granule_size(*out_level) - 1) & PAGE_MASK;
+	*out_pa |= (ipa & (kvm_granule_size(*out_level) - 1)) & PAGE_MASK;
 	return 0;
 }
 
