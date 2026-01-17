@@ -1106,6 +1106,7 @@ static void set_track_update(struct kmem_cache *s, void *object,
 	p->cpu = smp_processor_id();
 	p->pid = current->pid;
 	p->when = jiffies;
+	trace_android_vh_save_track_hash(alloc == TRACK_ALLOC, p);
 }
 
 static __always_inline void set_track(struct kmem_cache *s, void *object,
@@ -5321,6 +5322,8 @@ out:
 	 */
 	slab_post_alloc_hook(s, lru, gfpflags, 1, &object, init, orig_size);
 
+	trace_android_vh_slab_alloc_node(object, addr, s);
+
 	return object;
 }
 
@@ -6675,6 +6678,7 @@ void slab_free(struct kmem_cache *s, struct slab *slab, void *object,
 	memcg_slab_free_hook(s, slab, &object, 1);
 	alloc_tagging_slab_free_hook(s, slab, &object, 1);
 
+	trace_android_vh_slab_free(addr, s);
 	if (unlikely(!slab_free_hook(s, object, slab_want_init_on_free(s), false)))
 		return;
 
@@ -6709,6 +6713,9 @@ void slab_free_bulk(struct kmem_cache *s, struct slab *slab, void *head,
 	 */
 	if (likely(slab_free_freelist_hook(s, &head, &tail, &cnt)))
 		do_slab_free(s, slab, head, tail, cnt, addr);
+
+	trace_android_vh_slab_free(addr, s);
+
 }
 
 #ifdef CONFIG_SLUB_RCU_DEBUG

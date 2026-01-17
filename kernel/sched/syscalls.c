@@ -67,7 +67,7 @@ static int effective_prio(struct task_struct *p)
 
 void set_user_nice(struct task_struct *p, long nice)
 {
-	bool queued, running, allowed = true;
+	bool queued, running;
 	struct rq *rq;
 	int old_prio;
 
@@ -82,10 +82,6 @@ void set_user_nice(struct task_struct *p, long nice)
 	rq = rq_guard.rq;
 
 	update_rq_clock(rq);
-
-	trace_android_rvh_set_user_nice_locked(p, &nice, &allowed);
-	if (!allowed)
-		return;
 
 	/*
 	 * The RT priorities are set via sched_setscheduler(), but we still
@@ -349,6 +345,12 @@ static int uclamp_validate(struct task_struct *p,
 {
 	int util_min = p->uclamp_req[UCLAMP_MIN].value;
 	int util_max = p->uclamp_req[UCLAMP_MAX].value;
+	bool done = false;
+	int ret = 0;
+
+	trace_android_vh_uclamp_validate(p, attr, &ret, &done);
+	if (done)
+		return ret;
 
 	if (attr->sched_flags & SCHED_FLAG_UTIL_CLAMP_MIN) {
 		util_min = attr->sched_util_min;
@@ -1230,7 +1232,8 @@ long sched_setaffinity(pid_t pid, const struct cpumask *in_mask)
 {
 	struct affinity_context ac;
 	struct cpumask *user_mask;
-	int retval;
+	int retval = 0;
+	bool skip = false;
 
 	CLASS(find_get_task, p)(pid);
 	if (!p)
@@ -1245,6 +1248,9 @@ long sched_setaffinity(pid_t pid, const struct cpumask *in_mask)
 			return -EPERM;
 	}
 
+	trace_android_vh_sched_setaffinity_early(p, in_mask, &skip);
+	if (skip)
+		return retval;
 	retval = security_task_setscheduler(p);
 	if (retval)
 		return retval;
@@ -1267,7 +1273,6 @@ long sched_setaffinity(pid_t pid, const struct cpumask *in_mask)
 	};
 
 	retval = __sched_setaffinity(p, &ac);
-	trace_android_rvh_sched_setaffinity(p, in_mask, &retval);
 	kfree(ac.user_mask);
 
 	return retval;
@@ -1324,7 +1329,6 @@ long sched_getaffinity(pid_t pid, struct cpumask *mask)
 
 	guard(raw_spinlock_irqsave)(&p->pi_lock);
 	cpumask_and(mask, &p->cpus_mask, cpu_active_mask);
-	trace_android_rvh_sched_getaffinity(p, mask);
 
 	return 0;
 }
@@ -1379,7 +1383,8 @@ static void do_sched_yield(void)
 	rq = this_rq_lock_irq(&rf);
 
 	schedstat_inc(rq->yld_count);
-	current->sched_class->yield_task(rq);
+	if (rq->donor->sched_class->yield_task)
+		rq->donor->sched_class->yield_task(rq);
 
 	trace_android_rvh_do_sched_yield(rq);
 
@@ -1450,12 +1455,13 @@ EXPORT_SYMBOL(yield);
  */
 int __sched yield_to(struct task_struct *p, bool preempt)
 {
-	struct task_struct *curr = current;
+	struct task_struct *curr;
 	struct rq *rq, *p_rq;
 	int yielded = 0;
 
 	scoped_guard (raw_spinlock_irqsave, &p->pi_lock) {
 		rq = this_rq();
+		curr = rq->donor;
 
 again:
 		p_rq = task_rq(p);

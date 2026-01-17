@@ -15,8 +15,6 @@
 #include <linux/topology.h>
 #include <trace/hooks/topology.h>
 
-#include <trace/hooks/topology.h>
-
 #define define_id_show_func(name, fmt)					\
 static ssize_t name##_show(struct device *dev,				\
 			   struct device_attribute *attr, char *buf)	\

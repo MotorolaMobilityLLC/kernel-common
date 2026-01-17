@@ -1,11 +1,37 @@
+  netdev_get_name
+  tcp_send_active_reset
+  __traceiter_android_vh_inet_csk_clone_lock
+  __tracepoint_android_vh_inet_csk_clone_lock
   __tracepoint_android_vh_security_audit_log_setid
   __traceiter_android_vh_security_audit_log_setid
   __traceiter_android_vh_sk_alloc
   __tracepoint_android_vh_sk_alloc
+  __traceiter_android_vh_sk_clone_lock
+  __tracepoint_android_vh_sk_clone_lock
+  __traceiter_android_vh_tcp_fastsyn
+  __tracepoint_android_vh_tcp_fastsyn
+  __traceiter_android_vh_tcp_rcv_established_fast_path
+  __tracepoint_android_vh_tcp_rcv_established_fast_path
+  __traceiter_android_vh_tcp_rcv_established_slow_path
+  __tracepoint_android_vh_tcp_rcv_established_slow_path
   __traceiter_android_vh_tcp_v4_connect
   __tracepoint_android_vh_tcp_v4_connect
   __traceiter_android_vh_tcp_v6_connect
   __tracepoint_android_vh_tcp_v6_connect
+  __traceiter_android_vh_tcp_clean_rtx_queue
+  __tracepoint_android_vh_tcp_clean_rtx_queue
+  __traceiter_android_vh_tcp_rcv_rtt_update
+  __tracepoint_android_vh_tcp_rcv_rtt_update
+  __traceiter_android_vh_tcp_rcv_synack
+  __tracepoint_android_vh_tcp_rcv_synack
+  __traceiter_android_vh_tcp_select_window
+  __tracepoint_android_vh_tcp_select_window
+  __traceiter_android_vh_tcp_sock_error
+  __tracepoint_android_vh_tcp_sock_error
+  __traceiter_android_vh_tcp_state_change
+  __tracepoint_android_vh_tcp_state_change
+  __traceiter_android_vh_tcp_update_rtt
+  __tracepoint_android_vh_tcp_update_rtt
   __traceiter_android_vh_tcp_write_timeout_estab_retrans
   __tracepoint_android_vh_tcp_write_timeout_estab_retrans
   __traceiter_android_vh_udp_unicast_rcv_skb
@@ -24,6 +50,32 @@
   __traceiter_android_vh_task_cmdline_prio_restore
   __tracepoint_android_vh_mutex_init
   __traceiter_android_vh_mutex_init
+  __traceiter_android_vh_rwsem_write_finished
+  __tracepoint_android_vh_rwsem_write_finished
+  __traceiter_rpm_idle
+  __tracepoint_rpm_idle
+  __traceiter_rpm_resume
+  __tracepoint_rpm_resume
+  __traceiter_rpm_return_int
+  __tracepoint_rpm_return_int
+  __traceiter_rpm_suspend
+  __tracepoint_rpm_suspend
+  __traceiter_android_vh_do_futex
+  __tracepoint_android_vh_do_futex
+  __traceiter_android_vh_futex_wait_start
+  __tracepoint_android_vh_futex_wait_start
+  __traceiter_android_vh_futex_wait_end
+  __tracepoint_android_vh_futex_wait_end
+  __traceiter_android_vh_futex_wake_traverse_plist
+  __tracepoint_android_vh_futex_wake_traverse_plist
+  __traceiter_android_vh_futex_wake_this
+  __tracepoint_android_vh_futex_wake_this
+  __traceiter_android_vh_futex_wake_up_q_finish
+  __tracepoint_android_vh_futex_wake_up_q_finish
+  __tracepoint_android_vh_slab_alloc_node
+  __traceiter_android_vh_slab_alloc_node
+  __tracepoint_android_vh_slab_free
+  __traceiter_android_vh_slab_free
   binder_alloc_copy_from_buffer
   lruvec_page_state
   arch_vma_name
