@@ -861,23 +861,30 @@ struct kvm_x86_ops vt_x86_ops __initdata = {
 
 	.check_processor_compatibility = vmx_check_processor_compat,
 
+#ifndef __PKVM_HYP__
 	.hardware_unsetup = vmx_hardware_unsetup,
+#endif
 
 	.enable_virtualization_cpu = vmx_enable_virtualization_cpu,
+#ifndef __PKVM_HYP__
 	.disable_virtualization_cpu = vt_op(disable_virtualization_cpu),
 	.emergency_disable_virtualization_cpu = vmx_emergency_disable_virtualization_cpu,
 
 	.has_emulated_msr = vt_op(has_emulated_msr),
+#endif
 
 	.vm_size = sizeof(struct kvm_vmx),
 
 	.vm_init = vt_op(vm_init),
 	.vm_destroy = vt_op(vm_destroy),
+#ifndef __PKVM_HYP__
 	.vm_pre_destroy = vt_op_tdx_only(vm_pre_destroy),
+#endif
 
 	.vcpu_precreate = vt_op(vcpu_precreate),
 	.vcpu_create = vt_op(vcpu_create),
 	.vcpu_free = vt_op(vcpu_free),
+#ifndef __PKVM_HYP__
 	.vcpu_reset = vt_op(vcpu_reset),
 
 	.prepare_switch_to_guest = vt_op(prepare_switch_to_guest),
@@ -1007,16 +1014,22 @@ struct kvm_x86_ops vt_x86_ops __initdata = {
 	.vcpu_mem_enc_ioctl = vt_op_tdx_only(vcpu_mem_enc_ioctl),
 
 	.gmem_max_mapping_level = vt_op_tdx_only(gmem_max_mapping_level)
+#endif /* !__PKVM_HYP__ */
 };
 
 struct kvm_x86_init_ops vt_init_ops __initdata = {
 	.hardware_setup = vt_op(hardware_setup),
+#ifndef __PKVM_HYP__
 	.handle_intel_pt_intr = NULL,
+#endif
 
 	.runtime_ops = &vt_x86_ops,
+#ifndef __PKVM_HYP__
 	.pmu_ops = &intel_pmu_ops,
+#endif
 };
 
+#ifndef __PKVM_HYP__
 static void __exit vt_exit(void)
 {
 	kvm_exit();
@@ -1071,3 +1084,4 @@ err_tdx_bringup:
 	return r;
 }
 module_init(vt_init);
+#endif /* !__PKVM_HYP__ */

@@ -29,7 +29,7 @@
 #define CREATE_TRACE_POINTS
 #include <asm/trace/fpu.h>
 
-#ifdef CONFIG_X86_64
+#if defined(CONFIG_X86_64) && !defined(__PKVM_HYP__)
 DEFINE_STATIC_KEY_FALSE(__fpu_state_size_dynamic);
 DEFINE_PER_CPU(u64, xfd_state);
 #endif
@@ -39,6 +39,7 @@ struct fpu_state_config	fpu_kernel_cfg __ro_after_init;
 struct fpu_state_config fpu_user_cfg __ro_after_init;
 struct vcpu_fpu_config guest_default_cfg __ro_after_init;
 
+#ifndef __PKVM_HYP__
 /*
  * Represents the initial FPU state. It's mostly (but not completely) zeroes,
  * depending on the FPU hardware format:
@@ -506,6 +507,7 @@ static inline unsigned int init_fpstate_copy_size(void)
 	/* XSAVE(S) just needs the legacy and the xstate header part */
 	return sizeof(init_fpstate.regs.xsave);
 }
+#endif /* !__PKVM_HYP__ */
 
 static inline void fpstate_init_fxstate(struct fpstate *fpstate)
 {
@@ -544,6 +546,7 @@ void fpstate_init_user(struct fpstate *fpstate)
 		fpstate_init_fstate(fpstate);
 }
 
+#ifndef __PKVM_HYP__
 static void __fpstate_reset(struct fpstate *fpstate)
 {
 	/*
@@ -986,3 +989,4 @@ noinstr void fpu_idle_fpregs(void)
 		__this_cpu_write(fpu_fpregs_owner_ctx, NULL);
 	}
 }
+#endif /* !__PKVM_HYP__ */

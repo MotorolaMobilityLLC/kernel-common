@@ -708,6 +708,7 @@ int pkvm_enable_smc_forwarding(struct file *kvm_file)
 
 	return 0;
 }
+EXPORT_SYMBOL(pkvm_enable_smc_forwarding);
 
 static int __init pkvm_firmware_rmem_err(struct reserved_mem *rmem,
 					 const char *reason)
@@ -913,6 +914,7 @@ void pkvm_host_reclaim_page(struct kvm *kvm, phys_addr_t ipa)
 	if (ppage) {
 		WARN_ON(ppage->order);
 		kvm_pinned_pages_remove(ppage, &kvm->arch.pkvm.pinned_pages);
+		ppage->slot->arch.pkvm_pf_count--;
 	}
 	write_unlock(&kvm->mmu_lock);
 
@@ -921,7 +923,7 @@ void pkvm_host_reclaim_page(struct kvm *kvm, phys_addr_t ipa)
 		return;
 
 	account_locked_vm(mm, 1, false);
-	unpin_user_pages_dirty_lock(&ppage->page, 1, true);
+	pkvm_release_ppage(ppage, true);
 	kfree(ppage);
 }
 
@@ -970,9 +972,10 @@ retry:
 			continue;
 		}
 		WARN_ON(ret);
-		unpin_user_pages_dirty_lock(&ppage->page, 1, true);
+		pkvm_release_ppage(ppage, true);
 		account_locked_vm(mm, 1 << ppage->order, false);
 		kvm_pinned_pages_remove(ppage, &kvm->arch.pkvm.pinned_pages);
+		ppage->slot->arch.pkvm_pf_count--;
 		kfree(ppage);
 		ppage = next;
 	}
