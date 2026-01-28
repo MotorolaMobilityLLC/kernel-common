@@ -30,6 +30,11 @@ bool tdp_enabled = true;
 struct pkvm_hyp *pkvm_hyp;
 DEFINE_PER_CPU(struct pkvm_pcpu *, phys_cpu);
 DEFINE_PER_CPU(struct kvm_vcpu *, host_vcpu);
+/*
+ * similarly pmu.c is not compiled. define kvm_mmu_cap here for the use
+ * in cpuid.c
+ */
+struct x86_pmu_capability __read_mostly kvm_pmu_cap = {0};
 
 /* The maximum number of VMs under pkvm. */
 #define MAX_PKVM_VMS		64
@@ -50,6 +55,9 @@ static struct pkvm_vm_ref {
  * be extended by the vendor code.
  */
 size_t kvm_vcpu_sz = sizeof(struct kvm_vcpu);
+
+/* The current loaded guest vCPU. */
+static DEFINE_PER_CPU(struct kvm_vcpu*, cur_guest_vcpu);
 
 static int __pkvm_vcpu_free(struct pkvm_vm *pkvm_vm, int vcpu_handle,
 			    struct pkvm_memcache *mc);
@@ -317,10 +325,41 @@ static void unsetup_vcpu_lapic(struct kvm_vcpu *vcpu)
 	pkvm_host_unshare_hyp(__pkvm_pa(apic->regs), PAGE_SIZE);
 }
 
+static int share_vcpu_mce_banks(struct kvm_vcpu *vcpu)
+{
+	int ret;
+
+	if (pkvm_is_protected_vcpu(vcpu))
+		return -EINVAL;
+
+	ret = pkvm_host_share_hyp(__pkvm_pa(vcpu->arch.mce_banks), KVM_MCE_SIZE);
+	if (ret)
+		return ret;
+
+	ret = pkvm_host_share_hyp(__pkvm_pa(vcpu->arch.mci_ctl2_banks), KVM_MCI_CTL2_SIZE);
+	if (ret)
+		pkvm_host_unshare_hyp(__pkvm_pa(vcpu->arch.mce_banks), KVM_MCE_SIZE);
+
+	return ret;
+}
+
+static void unshare_vcpu_mce_banks(struct kvm_vcpu *vcpu)
+{
+	if (pkvm_is_protected_vcpu(vcpu))
+		return;
+
+	pkvm_host_unshare_hyp(__pkvm_pa(vcpu->arch.mce_banks), KVM_MCE_SIZE);
+	pkvm_host_unshare_hyp(__pkvm_pa(vcpu->arch.mci_ctl2_banks), KVM_MCI_CTL2_SIZE);
+}
+
 static int __vcpu_create(struct kvm *kvm, struct kvm_vcpu *vcpu, struct fpstate *fps)
 {
 	struct pkvm_vcpu *pkvm_vcpu = to_pkvm_vcpu(vcpu);
 	int ret = kvm_x86_call(vcpu_precreate)(kvm);
+	void *unused = (void *)pkvm_vcpu +
+		       PKVM_VCPU_BASE_SIZE +
+		       kvm_vcpu_sz;
+	int cpu = raw_smp_processor_id();
 
 	if (ret)
 		return ret;
@@ -334,26 +373,69 @@ static int __vcpu_create(struct kvm *kvm, struct kvm_vcpu *vcpu, struct fpstate 
 	vcpu->arch.regs_avail = ~0;
 	vcpu->arch.regs_dirty = ~0;
 	vcpu->arch.pat = MSR_IA32_CR_PAT_DEFAULT;
-	vcpu->arch.mce_banks = (void *)pkvm_vcpu + PKVM_VCPU_BASE_SIZE + kvm_vcpu_sz;
-	vcpu->arch.mci_ctl2_banks = (void *)vcpu->arch.mce_banks + KVM_MCE_SIZE;
+
+	if (!pkvm_is_protected_vcpu(vcpu)) {
+		vcpu->arch.mce_banks = kern_pkvm_va(pkvm_vcpu->shared_vcpu->arch.mce_banks);
+		vcpu->arch.mci_ctl2_banks =
+			kern_pkvm_va(pkvm_vcpu->shared_vcpu->arch.mci_ctl2_banks);
+		ret = share_vcpu_mce_banks(vcpu);
+		if (ret)
+			return ret;
+	} else {
+		vcpu->arch.mce_banks = unused;
+		unused += KVM_MCE_SIZE;
+		vcpu->arch.mci_ctl2_banks = unused;
+		unused += KVM_MCI_CTL2_SIZE;
+	}
 	vcpu->arch.mcg_cap = KVM_MAX_MCE_BANKS;
+
 	vcpu->arch.apic_base = pkvm_vcpu->shared_vcpu->arch.apic_base;
 	if (lapic_in_kernel(pkvm_vcpu->shared_vcpu))
-		vcpu->arch.apic = (void *)vcpu->arch.mci_ctl2_banks + KVM_MCI_CTL2_SIZE;
+		vcpu->arch.apic = unused;
 
 	ret = setup_vcpu_lapic(vcpu);
 	if (ret)
-		return ret;
+		goto unshare_mce;
 
 	vcpu->arch.guest_fpu.fpstate = fps;
 	pkvm_init_guest_fpu(&vcpu->arch.guest_fpu);
 	if (pkvm_is_protected_vcpu(vcpu))
 		fpstate_set_confidential(&vcpu->arch.guest_fpu);
 
+	if (kvm_check_has_quirk(vcpu->kvm, KVM_X86_QUIRK_STUFF_FEATURE_MSRS)) {
+		vcpu->arch.arch_capabilities = kvm_get_arch_capabilities();
+		vcpu->arch.msr_platform_info = MSR_PLATFORM_INFO_CPUID_FAULT;
+		vcpu->arch.perf_capabilities = kvm_caps.supported_perf_cap;
+	}
+
+	vcpu->arch.mmu = &vcpu->arch.root_mmu;
+	vcpu->arch.walk_mmu = &vcpu->arch.root_mmu;
+
 	ret = kvm_x86_call(vcpu_create)(vcpu);
 	if (ret)
-		unsetup_vcpu_lapic(vcpu);
+		goto unsetup_lapic;
 
+	/* Load guest vCPU to reset it. */
+	kvm_x86_call(vcpu_load)(vcpu, cpu);
+
+	kvm_vcpu_reset(vcpu, false);
+
+	/*
+	 * The guest vCPU should be put before switching back to the host vCPU
+	 * to make sure the vcpu state is not cached on this CPU as this guest
+	 * vCPU may be loaded on another CPU later by the host via the PV
+	 * interface.
+	 */
+	kvm_x86_call(vcpu_put)(vcpu);
+
+	kvm_x86_call(vcpu_load)(this_cpu_read(host_vcpu), cpu);
+
+	return 0;
+
+unsetup_lapic:
+	unsetup_vcpu_lapic(vcpu);
+unshare_mce:
+	unshare_vcpu_mce_banks(vcpu);
 	return ret;
 }
 
@@ -362,6 +444,7 @@ static void __vcpu_free(struct kvm_vcpu *vcpu)
 	kvm_x86_call(vcpu_free)(vcpu);
 
 	unsetup_vcpu_lapic(vcpu);
+	unshare_vcpu_mce_banks(vcpu);
 }
 
 static int pkvm_vcpu_create(int vm_handle, phys_addr_t host_vcpu_pa,
@@ -383,7 +466,9 @@ static int pkvm_vcpu_create(int vm_handle, phys_addr_t host_vcpu_pa,
 		goto put_vm;
 
 	shared_vcpu = __pkvm_va(host_vcpu_pa);
-	vcpu_size = PKVM_VCPU_BASE_SIZE + kvm_vcpu_sz + KVM_MCE_SIZE + KVM_MCI_CTL2_SIZE;
+	vcpu_size = PKVM_VCPU_BASE_SIZE + kvm_vcpu_sz;
+	if (pkvm_is_protected_vm(&pkvm_vm->kvm))
+		vcpu_size += KVM_MCE_SIZE + KVM_MCI_CTL2_SIZE;
 	if (lapic_in_kernel(shared_vcpu))
 		vcpu_size += sizeof(struct kvm_lapic);
 	vcpu_size = PAGE_ALIGN(vcpu_size);
@@ -445,6 +530,10 @@ static int __pkvm_vcpu_free(struct pkvm_vm *pkvm_vm, int vcpu_handle,
 
 	fps = pkvm_vcpu->vcpu.arch.guest_fpu.fpstate;
 	teardown_donated_memory(mc, fps, fps->size);
+	if (pkvm_vcpu->vcpu.arch.cpuid_entries)
+		teardown_donated_memory(mc, pkvm_vcpu->vcpu.arch.cpuid_entries,
+					PAGE_ALIGN(sizeof(struct kvm_cpuid_entry2) *
+					pkvm_vcpu->vcpu.arch.cpuid_nent));
 	teardown_donated_memory(mc, pkvm_vcpu, pkvm_vcpu->size);
 
 	pkvm_host_unshare_hyp(shared_vcpu_pa, kvm_vcpu_sz);
@@ -472,11 +561,788 @@ static int pkvm_vcpu_free(int vm_handle, int vcpu_handle, struct pkvm_memcache *
 	return ret;
 }
 
+static int pkvm_vcpu_load(int vm_handle, int vcpu_handle)
+{
+	struct pkvm_vcpu *pkvm_vcpu = pkvm_get_vcpu(vm_handle, vcpu_handle);
+	int cpu = raw_smp_processor_id();
+	struct kvm_vcpu *vcpu;
+	int loaded_cpu;
+	int ret = 0;
+
+	if (!pkvm_vcpu)
+		return -EINVAL;
+
+	vcpu = &pkvm_vcpu->vcpu;
+	loaded_cpu = cmpxchg(&vcpu->cpu, -1, cpu);
+	if (loaded_cpu == -1) {
+		/*
+		 * Get the pkvm_vcpu to prevent it from being freed via the
+		 * vcpu_free PV interface while it is still loaded. If the
+		 * obtained pkvm_vcpu is not the same as the original one, it
+		 * must be a pkvm bug.
+		 */
+		BUG_ON(pkvm_vcpu != pkvm_get_vcpu(vm_handle, vcpu_handle));
+
+		this_cpu_write(cur_guest_vcpu, vcpu);
+	} else if (loaded_cpu == cpu) {
+		/* The guest vCPU is already loaded on this CPU. */
+		this_cpu_write(cur_guest_vcpu, vcpu);
+	} else {
+		/* The guest vCPU is already loaded on another CPU. */
+		ret = -EBUSY;
+	}
+
+	pkvm_put_vcpu(pkvm_vcpu);
+
+	return ret;
+}
+
+static int pkvm_vcpu_put(int vm_handle, int vcpu_handle)
+{
+	struct pkvm_vcpu *pkvm_vcpu = pkvm_get_vcpu(vm_handle, vcpu_handle);
+	int cpu = raw_smp_processor_id(), loaded_cpu, ret = 0;
+	struct kvm_vcpu *vcpu;
+
+	if (!pkvm_vcpu)
+		return -EINVAL;
+
+	vcpu = &pkvm_vcpu->vcpu;
+	loaded_cpu = vcpu->cpu;
+	if (loaded_cpu == cpu) {
+		/*
+		 * The current active vCPU is the host vCPU. Switch to the guest
+		 * vCPU in case vcpu_put operation requires.
+		 */
+		kvm_x86_call(vcpu_load)(vcpu, cpu);
+
+		/*
+		 * Another guest vCPU may have already been loaded on this CPU
+		 * thus the cur_guest_vcpu may be overridden. So only set the
+		 * cur_guest_vcpu as NULL if it points to the guest vCPU being
+		 * put.
+		 */
+		if (vcpu == this_cpu_read(cur_guest_vcpu))
+			this_cpu_write(cur_guest_vcpu, NULL);
+
+		kvm_x86_call(vcpu_put)(vcpu);
+
+		/*
+		 * Put this pkvm_vcpu to allow it to be freed via the vcpu_free PV
+		 * interface.
+		 */
+		pkvm_put_vcpu(pkvm_vcpu);
+
+		/* Switch to the host vCPU as a guest vCPU was just loaded. */
+		kvm_x86_call(vcpu_load)(this_cpu_read(host_vcpu), cpu);
+
+		/*
+		 * Paired with cmpxchg in pkvm_vcpu_load() to make sure the
+		 * vcpu->cpu is set only after the put is completed.
+		 */
+		smp_store_release(&vcpu->cpu, -1);
+	} else {
+		/*
+		 * The guest vCPU is not loaded on any CPU or is loaded on a
+		 * different CPU.
+		 */
+		ret = -EINVAL;
+	}
+
+	pkvm_put_vcpu(pkvm_vcpu);
+
+	return ret;
+}
+
+static bool is_guest_vcpu_accessible(struct kvm_vcpu *vcpu, enum pkvm_hc hc)
+{
+	/*
+	 * There is no isolation between non-protected VMs and the host, thus
+	 * all the PV interfaces are allowed for an npVM.
+	 */
+	if (!pkvm_is_protected_vcpu(vcpu))
+		return true;
+
+	switch (hc) {
+	case __pkvm__enable_nmi_window:
+	case __pkvm__enable_irq_window:
+	case __pkvm__interrupt_allowed:
+	case __pkvm__nmi_allowed:
+	case __pkvm__get_nmi_mask:
+	case __pkvm__inject_irq:
+	case __pkvm__inject_nmi:
+	case __pkvm__cancel_injection:
+	case __pkvm__update_cr8_intercept:
+	case __pkvm__set_virtual_apic_mode:
+	case __pkvm__refresh_apicv_exec_ctrl:
+	case __pkvm__load_eoi_exitmap:
+	case __pkvm__hwapic_isr_update:
+	case __pkvm__sync_pir_to_irr:
+	case __pkvm__write_tsc_offset:
+	case __pkvm__write_tsc_multiplier:
+	case __pkvm__load_mmu_pgd:
+	case __pkvm__setup_mce:
+		/*
+		 * The host is responsible for running vCPU, injecting
+		 * interrupts, emulating lapic etc. Always allow the related PV
+		 * interfaces.
+		 *
+		 * TODO: As the pVM can use another secure time source, the
+		 * guest TSC is allowed for the host to emulate and access. To
+		 * support the pVM with secure TSC, add protection for TSC
+		 * related PV interfaces.
+		 *	__pkvm__write_tsc_offset
+		 *	__pkvm__write_tsc_multiplier
+		 */
+		return true;
+	case __pkvm__set_efer:
+	case __pkvm__set_msr:
+	case __pkvm__get_msr:
+	case __pkvm__set_cr4:
+	case __pkvm__set_cr0:
+	case __pkvm__set_rflags:
+	case __pkvm__get_rflags:
+	case __pkvm__vcpu_reset:
+	case __pkvm__set_segment:
+	case __pkvm__get_segment:
+	case __pkvm__get_segment_base:
+	case __pkvm__set_idt:
+	case __pkvm__get_idt:
+	case __pkvm__set_gdt:
+	case __pkvm__get_gdt:
+	case __pkvm__flush_tlb_all:
+	case __pkvm__flush_tlb_current:
+	case __pkvm__flush_tlb_gva:
+	case __pkvm__flush_tlb_guest:
+	case __pkvm__vcpu_after_set_cpuid:
+	case __pkvm__vcpu_add_fpstate:
+		/*
+		 * As the host needs to pre-configure the pVM's vCPU state for
+		 * booting, the protection for pVM is only enforced by the pKVM
+		 * hypervisor once the vCPU has started running.
+		 */
+		return !kvm_vcpu_has_run(vcpu);
+	default:
+		/*
+		 * The other PV interfaces are not necessary for the host to
+		 * access the pVM's vCPU state. Deny these PV interfaces by
+		 * default.
+		 */
+		return false;
+	}
+}
+
+static void pkvm_update_exception_bitmap(struct kvm_vcpu *vcpu)
+{
+	/*
+	 * The guest_debug will impact what exceptions should be intercepted
+	 * for the debugging purpose. Debugging npVMs from the host side is
+	 * allowed thus updating its guest_debug flags accordingly, but
+	 * debugging pVMs from the host side is not allowed.
+	 *
+	 * As the __pkvm__update_exception_bitmap is always denied for the pVM,
+	 * it must be a code bug if the vcpu is protected.
+	 */
+	BUG_ON(pkvm_is_protected_vcpu(vcpu));
+	vcpu->guest_debug = to_pkvm_vcpu(vcpu)->shared_vcpu->guest_debug;
+
+	kvm_x86_call(update_exception_bitmap)(vcpu);
+}
+
+static int pkvm_set_msr(struct kvm_vcpu *vcpu, u32 index, u64 data)
+{
+	if (pkvm_is_protected_vcpu(vcpu)) {
+		if (WARN_ON(kvm_vcpu_has_run(vcpu)))
+			return -EPERM;
+
+		/*
+		 * For simplicity and security, allow the host to change
+		 * initial values of those MSRs (or individual bits in MSRs)
+		 * that are currently tweaked by crosvm, and only those.
+		 * The allowed set can be extended as needed.
+		 */
+		switch (index) {
+		case MTRRphysBase_MSR(0) ... MSR_MTRRfix4K_F8000:
+		case MSR_MTRRdefType:
+			break;
+		case MSR_IA32_MISC_ENABLE:
+			if (data & ~(MSR_IA32_MISC_ENABLE_FAST_STRING |
+				     MSR_IA32_MISC_ENABLE_PEBS_UNAVAIL |
+				     MSR_IA32_MISC_ENABLE_BTS_UNAVAIL))
+				return -EPERM;
+
+			/*
+			 * vPMU is not supported by pKVM yet. Don't trick the pVM
+			 * that it is.
+			 */
+			data |= MSR_IA32_MISC_ENABLE_PEBS_UNAVAIL |
+				MSR_IA32_MISC_ENABLE_BTS_UNAVAIL;
+			break;
+		case MSR_STAR:
+		case MSR_LSTAR:
+		case MSR_CSTAR:
+		case MSR_SYSCALL_MASK:
+		case MSR_KERNEL_GS_BASE:
+		case MSR_IA32_SYSENTER_CS:
+		case MSR_IA32_SYSENTER_ESP:
+		case MSR_IA32_SYSENTER_EIP:
+			/*
+			 * TODO: The user space VMM from the host side (e.g.,
+			 * crosvm) may still try to set these MSRs which are
+			 * protected by the pKVM hypervisor for a pVM. Ignore
+			 * writings to these MSRs and return 0 to make such
+			 * user space VMM happy, meanwhile doesn't really modify
+			 * these MSRs. This eventually will be fixed in the user
+			 * space VMM to avoid doing so for a pVM. Once this is
+			 * implemented, these can be removed.
+			 */
+			return 0;
+		default:
+			return -EPERM;
+		}
+	}
+
+	return kvm_msr_write(vcpu, index, data);
+}
+
+static int pkvm_cache_reg(struct kvm_vcpu *vcpu, enum kvm_reg reg,
+			  union pkvm_hc_data *out)
+{
+	kvm_x86_call(cache_reg)(vcpu, reg);
+
+	switch (reg) {
+	case VCPU_REGS_RSP:
+		out->cache_reg.rsp = vcpu->arch.regs[VCPU_REGS_RSP];
+		break;
+	case VCPU_REGS_RIP:
+		out->cache_reg.rip = vcpu->arch.regs[VCPU_REGS_RIP];
+		break;
+	case VCPU_EXREG_PDPTR: {
+		struct kvm_mmu *mmu = vcpu->arch.walk_mmu;
+
+		out->cache_reg.pdptrs[0] = mmu->pdptrs[0];
+		out->cache_reg.pdptrs[1] = mmu->pdptrs[1];
+		out->cache_reg.pdptrs[2] = mmu->pdptrs[2];
+		out->cache_reg.pdptrs[3] = mmu->pdptrs[3];
+		break;
+	}
+	case VCPU_EXREG_CR0:
+		out->cache_reg.cr0 = vcpu->arch.cr0;
+		break;
+	case VCPU_EXREG_CR3:
+		out->cache_reg.cr3 = vcpu->arch.cr3;
+		break;
+	case VCPU_EXREG_CR4:
+		out->cache_reg.cr4 = vcpu->arch.cr4;
+		break;
+	default:
+		return -EOPNOTSUPP;
+	}
+
+	return 0;
+}
+
+static void pkvm_set_dr7(struct kvm_vcpu *vcpu, unsigned long val)
+{
+	unsigned long dr7 = val;
+
+	kvm_x86_call(set_dr7)(vcpu, dr7);
+	vcpu->arch.switch_db_regs &= ~KVM_DEBUGREG_BP_ENABLED;
+	if (dr7 & DR7_BP_EN_MASK)
+		vcpu->arch.switch_db_regs |= KVM_DEBUGREG_BP_ENABLED;
+}
+
+static inline bool pkvm_event_injection_allowed(struct kvm_vcpu *vcpu)
+{
+	return !kvm_event_needs_reinjection(vcpu) && !vcpu->arch.exception.pending;
+}
+
+static int pkvm_interrupt_allowed(struct kvm_vcpu *vcpu, bool for_injection)
+{
+	if (for_injection && !pkvm_event_injection_allowed(vcpu))
+		return -EBUSY;
+
+	return kvm_x86_call(interrupt_allowed)(vcpu, for_injection);
+}
+
+static int pkvm_nmi_allowed(struct kvm_vcpu *vcpu, bool for_injection)
+{
+	if (for_injection && !pkvm_event_injection_allowed(vcpu))
+		return -EBUSY;
+
+	return kvm_x86_call(nmi_allowed)(vcpu, for_injection);
+}
+
+static void pkvm_inject_irq(struct kvm_vcpu *vcpu)
+{
+	struct kvm_vcpu *shared_vcpu = to_pkvm_vcpu(vcpu)->shared_vcpu;
+
+	if (WARN_ON_ONCE(pkvm_interrupt_allowed(vcpu, true) <= 0))
+		return;
+
+	vcpu->arch.interrupt.soft = shared_vcpu->arch.interrupt.soft;
+	vcpu->arch.interrupt.nr = shared_vcpu->arch.interrupt.nr;
+	kvm_x86_call(inject_irq)(vcpu, false);
+}
+
+static void pkvm_inject_nmi(struct kvm_vcpu *vcpu)
+{
+	if (WARN_ON_ONCE(pkvm_nmi_allowed(vcpu, true) <= 0))
+		return;
+
+	kvm_x86_call(inject_nmi)(vcpu);
+}
+
+static void pkvm_inject_exception(struct kvm_vcpu *vcpu)
+{
+	/*
+	 * As the __pkvm__inject_exception is always denied for the pVM,
+	 * it must be a code bug if the vcpu is protected.
+	 */
+	BUG_ON(pkvm_is_protected_vcpu(vcpu));
+	vcpu->arch.exception = to_pkvm_vcpu(vcpu)->shared_vcpu->arch.exception;
+
+	kvm_x86_call(inject_exception)(vcpu);
+}
+
+static void pkvm_cancel_injection(struct kvm_vcpu *vcpu)
+{
+	struct pkvm_vcpu *pkvm_vcpu = to_pkvm_vcpu(vcpu);
+	struct kvm_vcpu *shared_vcpu;
+
+	kvm_x86_call(cancel_injection)(vcpu);
+
+	shared_vcpu = pkvm_vcpu->shared_vcpu;
+	if (vcpu->arch.nmi_injected) {
+		shared_vcpu->arch.nmi_injected = true;
+		vcpu->arch.nmi_injected = false;
+	} else if (vcpu->arch.interrupt.injected) {
+		kvm_queue_interrupt(shared_vcpu, vcpu->arch.interrupt.nr,
+				    vcpu->arch.interrupt.soft);
+		kvm_clear_interrupt_queue(vcpu);
+	} else if (!pkvm_is_protected_vcpu(vcpu) && vcpu->arch.exception.injected) {
+		/*
+		 * For the pVM, the exception can only be injected and canceled
+		 * by the pkvm hypervisor.
+		 * For the npVM, the exception can be injected and canceled by
+		 * both sides.
+		 */
+		shared_vcpu->arch.exception = vcpu->arch.exception;
+		kvm_clear_exception_queue(vcpu);
+	}
+}
+
+static void pkvm_set_virtual_apic_mode(struct kvm_vcpu *vcpu)
+{
+	u64 apic_base = to_pkvm_vcpu(vcpu)->shared_vcpu->arch.apic_base;
+
+	if ((vcpu->arch.apic_base ^ apic_base) & MSR_IA32_APICBASE_ENABLE)
+		vcpu->arch.cpuid_dynamic_bits_dirty = true;
+
+	vcpu->arch.apic_base = apic_base;
+	kvm_x86_call(set_virtual_apic_mode)(vcpu);
+}
+
+static void pkvm_refresh_apicv_exec_ctrl(struct kvm_vcpu *vcpu, bool apicv_active)
+{
+	if (!lapic_in_kernel(vcpu))
+		return;
+
+	vcpu->arch.apic->apicv_active = apicv_active;
+	kvm_x86_call(refresh_apicv_exec_ctrl)(vcpu);
+}
+
+static void pkvm_load_eoi_exitmap(struct kvm_vcpu *vcpu, u64 eoi_exit_bitmap0,
+				  u64 eoi_exit_bitmap1, u64 eoi_exit_bitmap2,
+				  u64 eoi_exit_bitmap3)
+{
+	u64 eoi_exit_bitmap[] = {
+		eoi_exit_bitmap0,
+		eoi_exit_bitmap1,
+		eoi_exit_bitmap2,
+		eoi_exit_bitmap3,
+	};
+
+	kvm_x86_call(load_eoi_exitmap)(vcpu, eoi_exit_bitmap);
+}
+
+static void pkvm_sync_pir_to_irr(struct kvm_vcpu *vcpu, int pir)
+{
+	to_pkvm_vcpu(vcpu)->max_irr = pir;
+	kvm_x86_call(sync_pir_to_irr)(vcpu);
+}
+
+static int pkvm_vcpu_after_set_cpuid(struct kvm_vcpu *vcpu,
+				     phys_addr_t cpuid_pa,
+				     struct pkvm_memcache *mc)
+{
+	struct kvm_cpuid_entry2 *new, *old;
+	int new_nent, old_nent, ret;
+	u64 size, aligned_size;
+
+	new_nent = to_pkvm_vcpu(vcpu)->shared_vcpu->arch.cpuid_nent;
+	size = sizeof(struct kvm_cpuid_entry2) * new_nent;
+	aligned_size = PAGE_ALIGN(size);
+	ret = pkvm_host_donate_hyp(cpuid_pa, aligned_size, false);
+	if (ret)
+		return ret;
+
+	new = __pkvm_va(cpuid_pa);
+	if (pkvm_is_protected_vcpu(vcpu)) {
+		/*
+		 * Donation is page-granule, so the host must ensure that
+		 * the cpuid buffer size is page aligned though the actual
+		 * nent only records valid entries.
+		 *
+		 * Clear the trailing space after nent so it can be used
+		 * to hold missing cpuid entries enforced by pkvm.
+		 */
+		memset((void *)new + size, 0, aligned_size - size);
+
+		ret = pkvm_enforce_cpuid(new, &new_nent,
+					 aligned_size / sizeof(struct kvm_cpuid_entry2));
+		if (ret)
+			goto undonate;
+	}
+
+	old = vcpu->arch.cpuid_entries;
+	old_nent = vcpu->arch.cpuid_nent;
+
+	ret = kvm_set_cpuid(vcpu, new, new_nent);
+	if (ret)
+		goto undonate;
+
+	memset(mc, 0, sizeof(*mc));
+	/*
+	 * New cpuid entries memory is consumed. Tear down the old cpuid
+	 * entries memory if there is.
+	 */
+	if (old)
+		teardown_donated_memory(mc, (void *)old,
+					PAGE_ALIGN(sizeof(struct kvm_cpuid_entry2) *
+						   old_nent));
+
+	return 0;
+
+undonate:
+	pkvm_hyp_donate_host(__pkvm_pa(new), aligned_size, false);
+	return ret;
+}
+
+static int pkvm_vcpu_add_fpstate(struct kvm_vcpu *vcpu,
+				 phys_addr_t fpstate_pa, size_t size,
+				 struct pkvm_memcache *mc)
+{
+	struct fpstate *new, *old;
+	int ret;
+
+	/* Expect the host to use this PV interface for pVM only. */
+	if (!pkvm_is_protected_vcpu(vcpu))
+		return -EINVAL;
+
+	ret = pkvm_host_donate_hyp(fpstate_pa, size, true);
+	if (ret)
+		return ret;
+
+	memset(mc, 0, sizeof(*mc));
+
+	old = vcpu->arch.guest_fpu.fpstate;
+	new = __pkvm_va(fpstate_pa);
+	/*
+	 * Reuse the existing fpstate memory if it's sufficiently large. At this
+	 * stage, we can't determine whether the new fpstate size matches the
+	 * vCPUID or not, because that check only occurs when the host calls
+	 * __pkvm__vcpu_after_set_cpuid to update the vCPUID. If the new fpstate
+	 * size is smaller than what the new vCPUID requires, the vCPUID won't
+	 * be updated. Therefore, ensuring the new fpstate size is at least as
+	 * large as the previous one allows continued support for this scenario.
+	 */
+	if (old && old->size >= size) {
+		teardown_donated_memory(mc, new, size);
+		return 0;
+	}
+
+	new->size = size;
+	vcpu->arch.guest_fpu.fpstate = new;
+
+	pkvm_init_guest_fpu(&vcpu->arch.guest_fpu);
+	fpstate_set_confidential(&vcpu->arch.guest_fpu);
+
+	/*
+	 * New physical fpstate memory is consumed. Tear down the old fpstate
+	 * memory if there is.
+	 */
+	if (old)
+		teardown_donated_memory(mc, old, old->size);
+
+	return 0;
+}
+
+static void pkvm_write_tsc_offset(struct kvm_vcpu *vcpu)
+{
+	u64 tsc_offset = to_pkvm_vcpu(vcpu)->shared_vcpu->arch.tsc_offset;
+
+	vcpu->arch.l1_tsc_offset = tsc_offset;
+	vcpu->arch.tsc_offset = tsc_offset;
+	kvm_x86_call(write_tsc_offset)(vcpu);
+}
+
+static int pkvm_write_tsc_multiplier(struct kvm_vcpu *vcpu)
+{
+	u64 ratio = to_pkvm_vcpu(vcpu)->shared_vcpu->arch.tsc_scaling_ratio;
+
+	if (!kvm_caps.has_tsc_control)
+		return -EOPNOTSUPP;
+
+	vcpu->arch.l1_tsc_scaling_ratio = ratio;
+	vcpu->arch.tsc_scaling_ratio = ratio;
+	kvm_x86_call(write_tsc_multiplier)(vcpu);
+
+	return 0;
+}
+
+static int pkvm_load_mmu_pgd(struct kvm_vcpu *vcpu, hpa_t root_hpa, int root_level)
+{
+	struct kvm_vcpu *shared_vcpu = to_pkvm_vcpu(vcpu)->shared_vcpu;
+
+	/*
+	 * The guest CR3/PDPTR may be updated by the load_mmu_pgd. Sync the
+	 * guest CR3/PDPTR from the host for both npVMs or pVMs (if pVMs are not
+	 * starting to run yet).
+	 */
+	if (!pkvm_is_protected_vcpu(vcpu) || !kvm_vcpu_has_run(vcpu)) {
+		if (kvm_register_is_dirty(shared_vcpu, VCPU_EXREG_CR3)) {
+			vcpu->arch.cr3 = shared_vcpu->arch.cr3;
+			kvm_register_mark_dirty(vcpu, VCPU_EXREG_CR3);
+		}
+
+		if (kvm_register_is_dirty(shared_vcpu, VCPU_EXREG_PDPTR)) {
+			struct kvm_mmu *shared_walk_mmu = kern_pkvm_va(shared_vcpu->arch.walk_mmu);
+			struct kvm_mmu *walk_mmu = vcpu->arch.walk_mmu;
+			int ret;
+
+			ret = pkvm_host_share_hyp(__pkvm_pa(shared_walk_mmu),
+						  sizeof(struct kvm_mmu));
+			if (ret)
+				return ret;
+
+			walk_mmu->pdptrs[0] = shared_walk_mmu->pdptrs[0];
+			walk_mmu->pdptrs[1] = shared_walk_mmu->pdptrs[1];
+			walk_mmu->pdptrs[2] = shared_walk_mmu->pdptrs[2];
+			walk_mmu->pdptrs[3] = shared_walk_mmu->pdptrs[3];
+			kvm_register_mark_dirty(vcpu, VCPU_EXREG_PDPTR);
+
+			pkvm_host_unshare_hyp(__pkvm_pa(shared_walk_mmu),
+					      sizeof(struct kvm_mmu));
+		}
+	}
+
+	/*
+	 * TODO: Implement guest memory protection rather than directly using
+	 * the EPT controlled by the host.
+	 */
+	vcpu->arch.mmu->root.hpa = root_hpa;
+	vcpu->arch.mmu->root_role.level = root_level;
+
+	kvm_x86_call(load_mmu_pgd)(vcpu, vcpu->arch.mmu->root.hpa,
+				   vcpu->arch.mmu->root_role.level);
+
+	return 0;
+}
+
+static int pkvm_vcpu_handle_host_hypercall(struct kvm_vcpu *hvcpu, enum pkvm_hc hc,
+					   union pkvm_hc_data *in, union pkvm_hc_data *out)
+{
+	struct kvm_vcpu *vcpu = this_cpu_read(cur_guest_vcpu);
+	int cpu = raw_smp_processor_id(), ret = 0;
+
+	BUG_ON(hvcpu != this_cpu_read(host_vcpu));
+
+	if (!vcpu)
+		return -EINVAL;
+
+	if (!is_guest_vcpu_accessible(vcpu, hc))
+		return -EPERM;
+
+	kvm_x86_call(vcpu_load)(vcpu, cpu);
+
+	switch (hc) {
+	case __pkvm__update_exception_bitmap:
+		pkvm_update_exception_bitmap(vcpu);
+		break;
+	case __pkvm__set_efer:
+		ret = kvm_x86_call(set_efer)(vcpu, pkvm_hc_input1(hvcpu));
+		break;
+	case __pkvm__set_msr:
+		ret = pkvm_set_msr(vcpu, pkvm_hc_input1(hvcpu),
+				   pkvm_hc_input2(hvcpu));
+		break;
+	case __pkvm__get_msr:
+		ret = kvm_msr_read(vcpu, pkvm_hc_input1(hvcpu), &out->get_msr.data);
+		break;
+	case __pkvm__cache_reg:
+		ret = pkvm_cache_reg(vcpu, pkvm_hc_input1(hvcpu), out);
+		break;
+	case __pkvm__set_cr4:
+		kvm_x86_call(set_cr4)(vcpu, pkvm_hc_input1(hvcpu));
+		break;
+	case __pkvm__set_cr0:
+		kvm_x86_call(set_cr0)(vcpu, pkvm_hc_input1(hvcpu));
+		/*
+		 * EFER will be updated if the vCPU enters to or exits from the
+		 * long mode. Update the EFER for the host unconditionally. As
+		 * the updating is just one line code which is simpler and has
+		 * smaller overhead comparing with the case of doing the check
+		 * first.
+		 */
+		to_pkvm_vcpu(vcpu)->shared_vcpu->arch.efer = vcpu->arch.efer;
+		break;
+	case __pkvm__set_rflags:
+		kvm_x86_call(set_rflags)(vcpu, pkvm_hc_input1(hvcpu));
+		break;
+	case __pkvm__get_rflags:
+		out->get_rflags.data = kvm_x86_call(get_rflags)(vcpu);
+		break;
+	case __pkvm__set_dr7:
+		pkvm_set_dr7(vcpu, pkvm_hc_input1(hvcpu));
+		break;
+	case __pkvm__vcpu_reset:
+		/*
+		 * Only needs to support reset vCPU for INIT as the non-INIT reset
+		 * is done by the pKVM hypervisor when creating this vCPU.
+		 *
+		 * TODO: The INIT for pVMs will be handled inside the pKVM hypervisor.
+		 * Once this is implemented, make the __pkvm__vcpu_reset only for npVM.
+		 */
+		kvm_vcpu_reset(vcpu, true);
+		break;
+	case __pkvm__set_segment:
+		kvm_x86_call(set_segment)(vcpu, &in->set_segment.seg_val,
+					  in->set_segment.seg);
+		break;
+	case __pkvm__get_segment:
+		kvm_x86_call(get_segment)(vcpu, &out->get_segment.seg_val,
+					  pkvm_hc_input1(hvcpu));
+		break;
+	case __pkvm__get_segment_base:
+		out->get_segment_base.data =
+			kvm_x86_call(get_segment_base)(vcpu, pkvm_hc_input1(hvcpu));
+		break;
+	case __pkvm__set_idt:
+		kvm_x86_call(set_idt)(vcpu, &in->set_idt.desc);
+		break;
+	case __pkvm__get_idt:
+		kvm_x86_call(get_idt)(vcpu, &out->get_idt.desc);
+		break;
+	case __pkvm__set_gdt:
+		kvm_x86_call(set_gdt)(vcpu, &in->set_gdt.desc);
+		break;
+	case __pkvm__get_gdt:
+		kvm_x86_call(get_gdt)(vcpu, &out->get_gdt.desc);
+		break;
+	case __pkvm__flush_tlb_all:
+		kvm_x86_call(flush_tlb_all)(vcpu);
+		break;
+	case __pkvm__flush_tlb_current:
+		kvm_x86_call(flush_tlb_current)(vcpu);
+		break;
+	case __pkvm__flush_tlb_gva:
+		kvm_x86_call(flush_tlb_gva)(vcpu, pkvm_hc_input1(hvcpu));
+		break;
+	case __pkvm__flush_tlb_guest:
+		kvm_x86_call(flush_tlb_guest)(vcpu);
+		break;
+	case __pkvm__set_interrupt_shadow:
+		kvm_x86_call(set_interrupt_shadow)(vcpu, pkvm_hc_input1(hvcpu));
+		break;
+	case __pkvm__get_interrupt_shadow:
+		out->get_interrupt_shadow.data = kvm_x86_call(get_interrupt_shadow)(vcpu);
+		break;
+	case __pkvm__enable_nmi_window:
+		kvm_x86_call(enable_nmi_window)(vcpu);
+		break;
+	case __pkvm__enable_irq_window:
+		kvm_x86_call(enable_irq_window)(vcpu);
+		break;
+	case __pkvm__interrupt_allowed:
+		ret = pkvm_interrupt_allowed(vcpu, pkvm_hc_input1(hvcpu));
+		break;
+	case __pkvm__nmi_allowed:
+		ret = pkvm_nmi_allowed(vcpu, pkvm_hc_input1(hvcpu));
+		break;
+	case __pkvm__get_nmi_mask:
+		out->get_nmi_mask.data = kvm_x86_call(get_nmi_mask)(vcpu);
+		break;
+	case __pkvm__set_nmi_mask:
+		kvm_x86_call(set_nmi_mask)(vcpu, pkvm_hc_input1(hvcpu));
+		break;
+	case __pkvm__inject_irq:
+		pkvm_inject_irq(vcpu);
+		break;
+	case __pkvm__inject_nmi:
+		pkvm_inject_nmi(vcpu);
+		break;
+	case __pkvm__inject_exception:
+		pkvm_inject_exception(vcpu);
+		break;
+	case __pkvm__cancel_injection:
+		pkvm_cancel_injection(vcpu);
+		break;
+	case __pkvm__update_cr8_intercept:
+		kvm_x86_call(update_cr8_intercept)(vcpu, pkvm_hc_input1(hvcpu),
+						   pkvm_hc_input2(hvcpu));
+		break;
+	case __pkvm__set_virtual_apic_mode:
+		pkvm_set_virtual_apic_mode(vcpu);
+		break;
+	case __pkvm__refresh_apicv_exec_ctrl:
+		pkvm_refresh_apicv_exec_ctrl(vcpu, pkvm_hc_input1(hvcpu));
+		break;
+	case __pkvm__load_eoi_exitmap:
+		pkvm_load_eoi_exitmap(vcpu, pkvm_hc_input1(hvcpu), pkvm_hc_input2(hvcpu),
+				      pkvm_hc_input3(hvcpu), pkvm_hc_input4(hvcpu));
+		break;
+	case __pkvm__hwapic_isr_update:
+		kvm_x86_call(hwapic_isr_update)(vcpu, pkvm_hc_input1(hvcpu));
+		break;
+	case __pkvm__sync_pir_to_irr:
+		pkvm_sync_pir_to_irr(vcpu, pkvm_hc_input1(hvcpu));
+		break;
+	case __pkvm__vcpu_after_set_cpuid:
+		ret = pkvm_vcpu_after_set_cpuid(vcpu, pkvm_host_gpa_to_phys(pkvm_hc_input1(hvcpu)),
+						&out->vcpu_after_set_cpuid.memcache);
+		break;
+	case __pkvm__vcpu_add_fpstate:
+		ret = pkvm_vcpu_add_fpstate(vcpu, pkvm_host_gpa_to_phys(pkvm_hc_input1(hvcpu)),
+					    pkvm_hc_input2(hvcpu), &out->vcpu_add_fpstate.memcache);
+		break;
+	case __pkvm__write_tsc_offset:
+		pkvm_write_tsc_offset(vcpu);
+		break;
+	case __pkvm__write_tsc_multiplier:
+		ret = pkvm_write_tsc_multiplier(vcpu);
+		break;
+	case __pkvm__load_mmu_pgd:
+		ret = pkvm_load_mmu_pgd(vcpu, pkvm_hc_input1(hvcpu), pkvm_hc_input2(hvcpu));
+		break;
+	case __pkvm__setup_mce:
+		ret = kvm_vcpu_x86_setup_mce(vcpu, to_pkvm_vcpu(vcpu)->shared_vcpu->arch.mcg_cap);
+		break;
+	default:
+		ret = -EINVAL;
+		break;
+	}
+
+	kvm_x86_call(vcpu_load)(hvcpu, cpu);
+	return ret;
+}
+
 void pkvm_handle_host_hypercall(struct kvm_vcpu *vcpu)
 {
 	enum pkvm_hc hc = pkvm_hc(vcpu);
-	union pkvm_hc_data out;
+	union pkvm_hc_data in, out;
 	int ret = 0;
+
+	pkvm_hc_get_input(vcpu, hc, &in);
 
 	switch (hc) {
 	case __pkvm__init:
@@ -519,8 +1385,16 @@ void pkvm_handle_host_hypercall(struct kvm_vcpu *vcpu)
 		ret = pkvm_vcpu_free(pkvm_hc_input1(vcpu), pkvm_hc_input2(vcpu),
 				     &out.vcpu_free.memcache);
 		break;
+	case __pkvm__vcpu_load:
+		ret = pkvm_vcpu_load(pkvm_hc_input1(vcpu),
+				     pkvm_hc_input2(vcpu));
+		break;
+	case __pkvm__vcpu_put:
+		ret = pkvm_vcpu_put(pkvm_hc_input1(vcpu),
+				    pkvm_hc_input2(vcpu));
+		break;
 	default:
-		ret = -EINVAL;
+		ret = pkvm_vcpu_handle_host_hypercall(vcpu, hc, &in, &out);
 		break;
 	}
 
@@ -615,4 +1489,43 @@ void pkvm_put_vm(struct pkvm_vm *pkvm_vm)
 	pkvm_vm_ref = &pkvm_vms_ref[idx];
 
 	WARN_ON(atomic_dec_if_positive(&pkvm_vm_ref->refcount) <= 0);
+}
+
+struct pkvm_vcpu *pkvm_get_vcpu(int vm_handle, int vcpu_handle)
+{
+	struct pkvm_vm *pkvm_vm;
+
+	if (vcpu_handle < 0 || vcpu_handle >= KVM_MAX_VCPUS)
+		return NULL;
+
+	pkvm_vm = pkvm_get_vm(vm_handle);
+	if (!pkvm_vm)
+		return NULL;
+
+	vcpu_handle = array_index_nospec(vcpu_handle, KVM_MAX_VCPUS);
+	if (atomic_inc_not_zero(&pkvm_vm->vcpu_refs[vcpu_handle]))
+		return pkvm_vm->vcpus[vcpu_handle];
+
+	pkvm_put_vm(pkvm_vm);
+	return NULL;
+}
+
+void pkvm_put_vcpu(struct pkvm_vcpu *pkvm_vcpu)
+{
+	int vcpu_handle = pkvm_vcpu->vcpu.arch.pkvm.handle;
+
+	WARN_ON(atomic_dec_if_positive(&pkvm_vcpu->pkvm_vm->vcpu_refs[vcpu_handle]) <= 0);
+
+	pkvm_put_vm(pkvm_vcpu->pkvm_vm);
+}
+
+unsigned long pkvm_pcpu_tss(int cpu)
+{
+#ifdef CONFIG_PKVM_X86_DEBUG
+	return (unsigned long)&get_cpu_entry_area(cpu)->tss.x86_tss;
+#else
+	struct pkvm_pcpu *pcpu = per_cpu(phys_cpu, cpu);
+
+	return (unsigned long)&pcpu->tss;
+#endif
 }

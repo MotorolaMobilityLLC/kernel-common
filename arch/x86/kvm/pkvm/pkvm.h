@@ -21,6 +21,8 @@ struct pkvm_vcpu {
 	 * structure wrapping the kvm_vcpu structure (see below).
 	 */
 	size_t size;
+	/* Maximum IRR value recorded for posted interrupts. */
+	int max_irr;
 	/*
 	 * The struct kvm_vcpu should be the last element. In cases where struct
 	 * kvm_vcpu is wrapped by a vendor specific structure, putting it as the
@@ -96,5 +98,8 @@ void pkvm_kick_vcpu(struct kvm_vcpu *vcpu);
 int pkvm_x86_vendor_init(struct kvm_x86_init_ops *ops);
 struct pkvm_vm *pkvm_get_vm(int vm_handle);
 void pkvm_put_vm(struct pkvm_vm *pkvm_vm);
+struct pkvm_vcpu *pkvm_get_vcpu(int vm_handle, int vcpu_handle);
+void pkvm_put_vcpu(struct pkvm_vcpu *pkvm_vcpu);
+unsigned long pkvm_pcpu_tss(int cpu);
 
 #endif /* __PKVM_X86_PKVM_H */

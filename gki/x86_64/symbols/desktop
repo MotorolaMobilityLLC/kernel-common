@@ -1,4 +1,5 @@
 [abi_symbol_list]
+  accel_open
   acpi_acquire_mutex
   acpi_bus_generate_netlink_event
   acpi_bus_get_status
@@ -394,14 +395,20 @@
   debugfs_create_devm_seqfile
   debugfs_create_dir
   debugfs_create_file_full
+  debugfs_create_file_short
   debugfs_create_file_unsafe
   debugfs_create_str
   debugfs_create_symlink
   debugfs_create_u32
   debugfs_create_u8
+  debugfs_create_ulong
+  debugfs_create_x16
   debugfs_create_x32
+  debugfs_create_x64
+  debugfs_enter_cancellation
   debugfs_file_get
   debugfs_file_put
+  debugfs_leave_cancellation
   debugfs_lookup
   debugfs_lookup_and_remove
   debugfs_remove
@@ -492,6 +499,7 @@
   __devm_drm_panel_alloc
   devm_free_irq
   devm_fwnode_gpiod_get_index
+  devm_gen_pool_create
   devm_gpiochip_add_data_with_key
   devm_gpiod_get
   devm_gpiod_get_index
@@ -826,6 +834,7 @@
   drm_crtc_vblank_waitqueue
   drm_crtc_wait_one_vblank
   __drm_debug
+  drm_debugfs_add_files
   drm_debugfs_create_files
   drm_default_rgb_quant_range
   __drm_dev_dbg
@@ -874,6 +883,7 @@
   drm_gem_fb_create_with_dirty
   drm_gem_fb_end_cpu_access
   drm_gem_handle_create
+  drm_gem_lock_reservations
   drm_gem_mmap
   drm_gem_object_free
   drm_gem_object_lookup
@@ -883,8 +893,21 @@
   drm_gem_prime_mmap
   drm_gem_private_object_init
   drm_gem_reset_shadow_plane
+  drm_gem_shmem_create
   drm_gem_shmem_dumb_create
+  drm_gem_shmem_free
+  drm_gem_shmem_get_pages_sgt
+  drm_gem_shmem_get_sg_table
+  drm_gem_shmem_mmap
+  drm_gem_shmem_pin_locked
   drm_gem_shmem_prime_import_no_map
+  drm_gem_shmem_prime_import_sg_table
+  drm_gem_shmem_print_info
+  drm_gem_shmem_unpin_locked
+  drm_gem_shmem_vmap_locked
+  drm_gem_shmem_vm_ops
+  drm_gem_shmem_vunmap_locked
+  drm_gem_unlock_reservations
   drm_gem_vm_close
   drm_gem_vm_open
   drm_get_connector_status_name
@@ -982,6 +1005,7 @@
   __drm_printfn_coredump
   __drm_printfn_dbg
   __drm_printfn_err
+  __drm_printfn_info
   __drm_printfn_line
   __drm_printfn_seq_file
   drm_print_hex_dump
@@ -1010,6 +1034,7 @@
   drm_release
   drm_release_noglobal
   drm_show_fdinfo
+  drm_show_memory_stats
   drm_syncobj_add_point
   drm_syncobj_create
   drm_syncobj_find
@@ -1206,6 +1231,9 @@
   genphy_suspend
   genphy_update_link
   genphy_write_mmd_unsupported
+  gen_pool_add_owner
+  gen_pool_alloc_algo_owner
+  gen_pool_free_owner
   get_device
   get_device_system_crosststamp
   get_free_pages_noprof
@@ -1297,6 +1325,7 @@
   hdmi_spd_infoframe_check
   hdmi_spd_infoframe_init
   hdmi_vendor_infoframe_check
+  hex2bin
   hex_asc_upper
   hex_dump_to_buffer
   hid_add_device
@@ -1634,7 +1663,9 @@
   kstrtou8
   kstrtouint
   kstrtouint_from_user
+  kstrtoul_from_user
   kstrtoull
+  kstrtoull_from_user
   kthread_create_on_node
   kthread_create_worker_on_node
   kthread_destroy_worker
@@ -1695,6 +1726,7 @@
   lookup_user_key
   loops_per_jiffy
   lpit_read_residency_count_address
+  mac_pton
   macsec_pn_wrapped
   make_bad_inode
   mark_buffer_dirty
@@ -2008,6 +2040,7 @@
   pci_disable_msix
   pci_disable_sriov
   pcie_capability_clear_and_set_word_locked
+  pcie_capability_clear_and_set_word_unlocked
   pcie_capability_read_word
   pcie_capability_write_word
   pcie_get_readrq
@@ -2080,6 +2113,7 @@
   pci_sriov_set_totalvfs
   pci_status_get_and_clear_errors
   pci_stop_and_remove_bus_device
+  pci_try_reset_function
   pci_try_set_mwi
   pci_unlock_rescan_remove
   pci_unmap_rom
@@ -2284,9 +2318,12 @@
   _raw_write_unlock_irqrestore
   rb_erase
   __rb_erase_color
+  rb_first_postorder
   __rb_insert_augmented
   rb_insert_color
+  rb_last
   rb_next
+  rb_next_postorder
   rb_prev
   rcu_barrier
   __rcu_read_lock
@@ -2500,11 +2537,13 @@
   seq_escape_mem
   seq_lseek
   seq_open
+  __seq_open_private
   seq_printf
   seq_putc
   __seq_puts
   seq_read
   seq_release
+  seq_release_private
   seq_write
   serial8250_clear_and_reinit_fifos
   serial8250_do_pm
@@ -2528,6 +2567,8 @@
   set_nlink
   set_normalized_timespec64
   set_page_dirty
+  set_pages_array_wb
+  set_pages_array_wc
   set_primary_fwnode
   sg_alloc_table
   sg_alloc_table_from_pages_segment
@@ -2734,6 +2775,7 @@
   snd_soc_card_jack_new
   snd_soc_card_jack_new_pins
   snd_soc_component_disable_pin
+  snd_soc_component_enable_pin
   snd_soc_component_force_enable_pin
   snd_soc_component_get_kcontrol
   snd_soc_component_initialize
@@ -2848,6 +2890,7 @@
   sock_release
   sock_unregister
   sock_wake_async
+  sof_sdw_get_tplg_files
   softnet_data
   software_node_register
   software_node_unregister
@@ -2897,6 +2940,7 @@
   strncasecmp
   strncmp
   strncpy
+  strncpy_from_user
   strnlen
   strnstr
   strpbrk
@@ -3007,6 +3051,7 @@
   timer_delete
   timer_delete_sync
   timer_init_key
+  timer_shutdown
   timer_shutdown_sync
   to_software_node
   touch_atime
@@ -3345,6 +3390,7 @@
   usb_unlink_urb
   usb_unpoison_urb
   __usecs_to_jiffies
+  USER_PTR_MAX
   usleep_range_state
   utf16s_to_utf8s
   utf32_to_utf8
@@ -3475,6 +3521,7 @@
   vm_insert_page
   vm_map_ram
   vm_unmap_ram
+  vscnprintf
   vsnprintf
   vsprintf
   vunmap
@@ -3520,6 +3567,7 @@
   __xa_alloc
   __xa_alloc_cyclic
   xa_destroy
+  __xa_erase
   xa_erase
   xa_find
   xa_find_after
