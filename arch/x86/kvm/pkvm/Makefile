@@ -37,14 +37,19 @@ pkvm-hyp-y			+= $(kernel-lib)/sort.o $(kernel-lib)/bsearch.o \
 pkvm-hyp-$(CONFIG_LIST_HARDENED) += $(kernel-lib)/list_debug.o
 
 kvm				:= ..
-pkvm-hyp-y			+= $(kvm)/x86.o $(kvm)/cpuid.o
+pkvm-hyp-y			+= $(kvm)/x86.o $(kvm)/cpuid.o $(kvm)/mtrr.o \
+				   $(kvm)/lapic.o
 
 pkvm-hyp-$(CONFIG_PKVM_INTEL)	+= vmx/host_vmentry.o vmx/host_vmx.o \
 				   $(kvm)/vmx/vmx.o vmx/idt.o vmx/ept.o \
-				   vmx/host_repriv.o $(kvm)/vmx/main.o
+				   vmx/host_repriv.o $(kvm)/vmx/main.o \
+				   $(kvm)/vmx/vmenter.o
+
+AFLAGS_$(kvm)/vmx/vmenter.pkvm.o += -iquote $(obj)
+$(obj)/$(kvm)/vmx/vmenter.pkvm.o: $(obj)/kvm-asm-offsets.h
 
 fpu				:= ../../kernel/fpu
-pkvm-hyp-y			+= $(fpu)/core.o
+pkvm-hyp-y			+= $(fpu)/core.o $(fpu)/xstate.o
 
 pkvm-obj 			:= $(patsubst %.o,%.pkvm.o,$(pkvm-hyp-y))
 obj-$(CONFIG_PKVM_X86)		+= pkvm.o
