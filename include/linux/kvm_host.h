@@ -1313,6 +1313,11 @@ static inline kvm_pfn_t kvm_faultin_pfn(struct kvm_vcpu *vcpu, gfn_t gfn,
 				 write ? FOLL_WRITE : 0, writable, refcounted_page);
 }
 
+
+kvm_pfn_t ___kvm_faultin_pfn(const struct kvm_memory_slot *slot, gfn_t gfn,
+			     unsigned int foll, bool *writable,
+			     struct page **refcounted_page, struct file **backing_file);
+
 int kvm_read_guest_page(struct kvm *kvm, gfn_t gfn, void *data, int offset,
 			int len);
 int kvm_read_guest(struct kvm *kvm, gpa_t gpa, void *data, unsigned long len);
@@ -1704,6 +1709,31 @@ static inline void kvm_arch_unregister_noncoherent_dma(struct kvm *kvm)
 static inline bool kvm_arch_has_noncoherent_dma(struct kvm *kvm)
 {
 	return false;
+}
+#endif
+
+#ifdef __KVM_HAVE_ARCH_ASSIGNED_DEVICE_GROUP
+int kvm_arch_assign_device(struct device *dev);
+int kvm_arch_assign_group(struct iommu_group *group);
+void kvm_arch_reclaim_device(struct device *dev);
+void kvm_arch_reclaim_group(struct iommu_group *group);
+#else
+static inline int kvm_arch_assign_device(struct device *dev)
+{
+	return 0;
+}
+
+static inline int kvm_arch_assign_group(struct iommu_group *group)
+{
+	return 0;
+}
+
+static inline void kvm_arch_reclaim_device(struct device *dev)
+{
+}
+
+static inline void kvm_arch_reclaim_group(struct iommu_group *group)
+{
 }
 #endif
 

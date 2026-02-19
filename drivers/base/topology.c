@@ -13,7 +13,6 @@
 #include <linux/module.h>
 #include <linux/hardirq.h>
 #include <linux/topology.h>
-
 #include <trace/hooks/topology.h>
 
 #define define_id_show_func(name, fmt)					\

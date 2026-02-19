@@ -699,6 +699,7 @@ static int iommu_dma_init_domain(struct iommu_domain *domain, struct device *dev
 	}
 
 	init_iova_domain(iovad, 1UL << order, base_pfn);
+
 	trace_android_rvh_iommu_iovad_init_alloc_algo(dev, iovad);
 
 	ret = iova_domain_init_rcaches(iovad);
@@ -736,6 +737,8 @@ static int dma_info_to_prot(enum dma_data_direction dir, bool coherent,
 
 	if (attrs & DMA_ATTR_PRIVILEGED)
 		prot |= IOMMU_PRIV;
+
+	trace_android_rvh_iommu_dma_info_to_prot(attrs, &prot);
 
 	switch (dir) {
 	case DMA_BIDIRECTIONAL:
@@ -910,6 +913,7 @@ static struct page **__iommu_dma_alloc_pages(struct device *dev,
 			order_size = 1U << order;
 			if (order_mask > order_size)
 				alloc_flags |= __GFP_NORETRY;
+			trace_android_vh_adjust_alloc_flags(order, &alloc_flags);
 			page = alloc_pages_node(nid, alloc_flags, order);
 			if (!page)
 				continue;
@@ -2014,7 +2018,7 @@ static void iommu_dma_iova_unlink_range_slow(struct device *dev,
 			end - addr, iovad->granule - iova_start_pad);
 
 		if (!dev_is_dma_coherent(dev) &&
-		    !(attrs & DMA_ATTR_SKIP_CPU_SYNC))
+		    !(attrs & (DMA_ATTR_SKIP_CPU_SYNC | DMA_ATTR_MMIO)))
 			arch_sync_dma_for_cpu(phys, len, dir);
 
 		swiotlb_tbl_unmap_single(dev, phys, len, dir, attrs);
@@ -2038,7 +2042,8 @@ static void __iommu_dma_iova_unlink(struct device *dev,
 	size_t unmapped;
 
 	if ((state->__size & DMA_IOVA_USE_SWIOTLB) ||
-	    (!dev_is_dma_coherent(dev) && !(attrs & DMA_ATTR_SKIP_CPU_SYNC)))
+	    (!dev_is_dma_coherent(dev) &&
+	     !(attrs & (DMA_ATTR_SKIP_CPU_SYNC | DMA_ATTR_MMIO))))
 		iommu_dma_iova_unlink_range_slow(dev, addr, size, dir, attrs);
 
 	iommu_iotlb_gather_init(&iotlb_gather);
@@ -2112,8 +2117,6 @@ void iommu_setup_dma_ops(struct device *dev)
 	dev->dma_iommu = iommu_is_dma_domain(domain);
 	if (dev->dma_iommu && iommu_dma_init_domain(domain, dev))
 		goto out_err;
-
-	trace_android_rvh_iommu_setup_dma_ops(dev);
 
 	trace_android_rvh_iommu_setup_dma_ops(dev);
 

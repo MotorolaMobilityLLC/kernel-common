@@ -3009,6 +3009,11 @@
 			max_snp_asid == min_sev_asid-1, will effectively make
 			SEV-ES unusable.
 
+	kvm-arm.hyp_lm_size_mb=
+			[KVM,ARM,EARLY] Maximum amount of contiguous memory mappable in
+			the pKVM hypervisor linear map, in MB. Any attempt to map more
+			memory than this into pKVM stage-1 at run-time may be fatal.
+
 	kvm-arm.mode=
 			[KVM,ARM,EARLY] Select one of KVM/arm64's modes of
 			operation.
@@ -3018,9 +3023,10 @@
 			nvhe: Standard nVHE-based mode, without support for
 			      protected guests.
 
-			protected: Mode with support for guests whose state is
-				   kept private from the host, using VHE or
-				   nVHE depending on HW support.
+			protected: nVHE-based mode with support for guests whose
+				   state is kept private from the host. See
+				   Documentation/virt/kvm/arm/pkvm.rst for more
+				   information about this mode of operation.
 
 			nested: VHE-based mode with support for nested
 				virtualization. Requires at least ARMv8.4
@@ -3033,6 +3039,17 @@
 			command-line.
 			"nested" is experimental and should be used with
 			extreme caution.
+
+	kvm-arm.protected_modules=
+			[KVM,ARM] List of pKVM modules to load before the host
+			is deprevileged.
+
+			This option only applies when booting with
+			kvm-arm.mode=protected.
+
+	kvm-arm.protected_prefault=
+			[KVM,ARM] Minimum order for each protected VM fault.
+			This range from 0 (default) to 9.
 
 	kvm-arm.vgic_v3_group0_trap=
 			[KVM,ARM,EARLY] Trap guest accesses to GICv3 group-0
@@ -3067,6 +3084,10 @@
 			trap: set WFI instruction trap
 
 			notrap: clear WFI instruction trap
+	kvm-arm.hyp_iommu_pages=
+			[KVM, ARM, EARLY]
+			Number of pages allocated for the IOMMU pool from the
+			KVM carveout when running in protected mode.
 
 	kvm_cma_resv_ratio=n [PPC,EARLY]
 			Reserves given percentage from system memory area for
@@ -3097,6 +3118,22 @@
 	kvm-intel.nested=
 			[KVM,Intel] Control nested virtualization feature in
 			KVM/VMX. Default is 1 (enabled).
+
+	kvm-intel.pkvm= [KVM,Intel,EARLY] If CONFIG_PKVM_INTEL is set, control
+			whether to enable pKVM hypervisor, i.e. deprivilege the
+			host as a VM running in non-root VMX mode under the
+			control of pKVM hypervisor that is running in root VMX
+			mode and allows running guests whose state is protected
+			from the host. Default is 0 (disabled).
+
+	kvm-intel.pkvm_relax_cpu_bugs=
+			[KVM,Intel] If kvm-intel.pkvm=1, control whether run
+			pKVM hypervisor when pKVM is not able to mitigate all
+			CPU vulnerabilities. By default, this parameter is true
+			to allow pKVM hypervisor to run to enable pKVM usage
+			even when it cannot mitigate all CPU vulnerabilities
+			for the development purpose. It should be set to false
+			for the production purpose.
 
 	kvm-intel.unrestricted_guest=
 			[KVM,Intel] Control KVM's use of unrestricted guest
@@ -4438,6 +4475,17 @@
 			[KNL,X86,PPC,S390] Disable symmetric multithreading (SMT).
 			nosmt=force: Force disable SMT, cannot be undone
 				     via the sysfs control file.
+
+
+	nosocid		[ARM, ARM64] Disable SMCCC SoC ID driver
+			Disables initialization of the ARM SMCCC SoC ID driver
+			(CONFIG_ARM_SMCCC_SOC_ID) at boot. When specified, the
+			driver does not register the SoC device and related sysfs
+			entries under /sys/bus/soc/devices/soc0/*.
+			Useful for images that include the driver in a generic
+			build (e.g., GKI) but wish to suppress SoC ID exposure
+			at runtime without recompiling.
+			Format: "nosocid" (no value).
 
 	nosoftlockup	[KNL] Disable the soft-lockup detector.
 

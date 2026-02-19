@@ -540,6 +540,9 @@ static void show_one_worker_pool(struct worker_pool *pool);
 #define CREATE_TRACE_POINTS
 #include <trace/events/workqueue.h>
 
+EXPORT_TRACEPOINT_SYMBOL_GPL(workqueue_execute_start);
+EXPORT_TRACEPOINT_SYMBOL_GPL(workqueue_execute_end);
+
 #define assert_rcu_or_pool_mutex()					\
 	RCU_LOCKDEP_WARN(!rcu_read_lock_any_held() &&			\
 			 !lockdep_is_held(&wq_pool_mutex),		\
@@ -5743,6 +5746,7 @@ static struct workqueue_struct *__alloc_workqueue(const char *fmt,
 		max_active = wq_clamp_max_active(max_active, flags, wq->name);
 	}
 
+	trace_android_rvh_alloc_workqueue(wq, &flags, &max_active);
 	/* init wq */
 	wq->flags = flags;
 	wq->max_active = max_active;
@@ -6522,6 +6526,7 @@ void wq_worker_comm(char *buf, size_t size, struct task_struct *task)
 
 	mutex_unlock(&wq_pool_attach_mutex);
 }
+EXPORT_SYMBOL_GPL(wq_worker_comm);
 
 #ifdef CONFIG_SMP
 

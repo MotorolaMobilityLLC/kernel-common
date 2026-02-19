@@ -208,10 +208,24 @@ filegroup(
     name = "aarch64_additional_kmi_symbol_lists",
     srcs = [
         # keep sorted
+        "gki/aarch64/symbols/allwinner",
         "gki/aarch64/symbols/db845c",
+        "gki/aarch64/symbols/exynos",
+        "gki/aarch64/symbols/exynosauto",
+        "gki/aarch64/symbols/galaxy",
+        "gki/aarch64/symbols/honor",
+        "gki/aarch64/symbols/imx",
         "gki/aarch64/symbols/kunit",
+        "gki/aarch64/symbols/mtk",
+        "gki/aarch64/symbols/oplus",
         "gki/aarch64/symbols/pixel",
+        "gki/aarch64/symbols/qcom",
+        "gki/aarch64/symbols/trusty",
+        "gki/aarch64/symbols/type_visibility",
+        "gki/aarch64/symbols/unisoc",
         "gki/aarch64/symbols/virtual_device",
+        "gki/aarch64/symbols/vivo",
+        "gki/aarch64/symbols/xiaomi",
     ],
     visibility = ["//visibility:public"],
 )
@@ -243,7 +257,7 @@ common_kernel(
     modules_superset = get_gki_modules_superset("arm64") + get_kunit_modules_superset("arm64"),
     protected_module_names_list = ":gki_aarch64_protected_module_names",
     system_dlkm_extra_archive_files = [":generate_gki_module_info_arm64"],
-    trim_nonlisted_kmi = False,
+    trim_nonlisted_kmi = True,
     visibility = ["//visibility:public"],
 )
 
@@ -273,7 +287,7 @@ common_kernel(
     page_size = "16k",
     protected_module_names_list = ":gki_aarch64_protected_module_names",
     system_dlkm_extra_archive_files = [":generate_gki_module_info_arm64"],
-    trim_nonlisted_kmi = False,
+    trim_nonlisted_kmi = True,
     visibility = ["//visibility:public"],
 )
 
@@ -299,6 +313,7 @@ filegroup(
     name = "x86_64_additional_kmi_symbol_lists",
     srcs = [
         # keep sorted
+        "gki/x86_64/symbols/desktop",
         "gki/x86_64/symbols/kunit",
         "gki/x86_64/symbols/virtual_device",
     ],
@@ -331,7 +346,7 @@ common_kernel(
     modules_superset = get_gki_modules_superset("x86_64") + get_kunit_modules_superset("x86_64"),
     protected_module_names_list = ":gki_x86_64_protected_module_names",
     system_dlkm_extra_archive_files = [":generate_gki_module_info_x86_64"],
-    trim_nonlisted_kmi = False,
+    trim_nonlisted_kmi = True,
     visibility = ["//visibility:public"],
 )
 
@@ -1467,6 +1482,23 @@ ddk_headers(
 # Implementation details for DDK headers. The targets below cannot be directly
 # depended on by DDK modules.
 
+# Headers for building pKVM modules. They are for pKVM only so not added to
+# all_headers_aarch64.
+ddk_headers(
+    name = "pkvm_headers_aarch64",
+    hdrs = [
+        "arch/arm64/kvm/hyp/include/module/nvhe/define_events.h",
+        "arch/arm64/kvm/hyp/include/module/nvhe/trace.h",
+        "arch/arm64/kvm/hyp/include/nvhe/alloc_mgt.h",
+    ],
+    includes = [
+        # LINT.IfChange(pkvm_includes)
+        "arch/arm64/kvm/hyp/include/module",
+        # LINT.ThenChange(/arch/arm64/kvm/hyp/nvhe/Makefile.module:includes)
+    ],
+    visibility = ["//visibility:private"],
+)
+
 # Headers needed to include drivers/usb/host/xhci.h.
 ddk_headers(
     name = "xhci_headers",
@@ -1487,6 +1519,26 @@ ddk_headers(
     visibility = ["//visibility:private"],
 )
 
+# Headers needed by ipu6-psys
+ddk_headers(
+    name = "ipu6_headers",
+    hdrs = [
+        "drivers/media/pci/intel/ipu6/ipu6.h",
+        "drivers/media/pci/intel/ipu6/ipu6-bus.h",
+        "drivers/media/pci/intel/ipu6/ipu6-buttress.h",
+        "drivers/media/pci/intel/ipu6/ipu6-cpd.h",
+        "drivers/media/pci/intel/ipu6/ipu6-dma.h",
+        "drivers/media/pci/intel/ipu6/ipu6-fw-com.h",
+        "drivers/media/pci/intel/ipu6/ipu6-mmu.h",
+        "drivers/media/pci/intel/ipu6/ipu6-platform-buttress-regs.h",
+        "drivers/media/pci/intel/ipu6/ipu6-platform-regs.h",
+    ],
+    linux_includes = [
+        "drivers/media/pci/intel/ipu6",
+    ],
+    visibility = ["//visibility:private"],
+)
+
 # DDK headers allowlist. This is the list of all headers and include
 # directories that are safe to use in DDK modules.
 ddk_headers(
@@ -1494,6 +1546,7 @@ ddk_headers(
     hdrs = [
         "drivers/dma/dmaengine.h",
         "drivers/extcon/extcon.h",
+        "drivers/opp/opp.h",
         "drivers/pci/controller/dwc/pcie-designware.h",
         "drivers/pci/pci.h",
         "drivers/thermal/thermal_core.h",
@@ -1509,6 +1562,7 @@ ddk_headers(
         ":all_headers_allowlist_aarch64_globs",
         ":all_headers_allowlist_common_globs",
         ":all_headers_allowlist_exynos",
+        ":pkvm_headers_aarch64",
         ":xhci_headers",
     ],
     # The list of include directories where source files can #include headers
@@ -1519,6 +1573,7 @@ ddk_headers(
         "arch/arm64/include/uapi",
         "drivers/dma",
         "drivers/extcon",
+        "drivers/opp",
         "drivers/pci",
         "drivers/pci/controller/dwc",
         "drivers/thermal",
@@ -1554,6 +1609,7 @@ ddk_headers(
     hdrs = [
         ":all_headers_allowlist_common_globs",
         ":all_headers_allowlist_x86_64_globs",
+        ":ipu6_headers",
     ],
     # The list of include directories where source files can #include headers
     # from. In other words, these are the `-I` option to the C compiler.
