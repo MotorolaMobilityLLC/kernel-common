@@ -42,6 +42,7 @@
   __traceiter_android_rvh_alloc_pages_reclaim_start
   __traceiter_android_rvh_bpf_skb_load_bytes
   __traceiter_android_rvh_cpufreq_transition
+  __traceiter_android_rvh_create_worker
   __traceiter_android_rvh_dequeue_task_fair
   __traceiter_android_rvh_enqueue_task_fair
   __traceiter_android_rvh_inet_sock_create
@@ -60,6 +61,7 @@
   __traceiter_android_rvh_percpu_rwsem_wait_complete
   __traceiter_android_vh_alter_mutex_list_add
   __traceiter_android_vh_alter_rwsem_list_add
+  __traceiter_android_vh_bd_link_disk_holder
   __traceiter_android_vh_binder_restore_priority
   __traceiter_android_vh_binder_wait_for_work
   __traceiter_android_vh_build_skb_around
@@ -111,10 +113,12 @@
   __traceiter_tcp_retransmit_skb
   __traceiter_workqueue_execute_end
   __traceiter_workqueue_execute_start
+  __traceiter_sys_exit
   __tracepoint_android_rvh_alloc_pages_reclaim_cycle_end
   __tracepoint_android_rvh_alloc_pages_reclaim_start
   __tracepoint_android_rvh_bpf_skb_load_bytes
   __tracepoint_android_rvh_cpufreq_transition
+  __tracepoint_android_rvh_create_worker
   __tracepoint_android_rvh_dequeue_task_fair
   __tracepoint_android_rvh_enqueue_task_fair
   __tracepoint_android_rvh_inet_sock_create
@@ -133,6 +137,7 @@
   __tracepoint_android_rvh_percpu_rwsem_wait_complete
   __tracepoint_android_vh_alter_mutex_list_add
   __tracepoint_android_vh_alter_rwsem_list_add
+  __tracepoint_android_vh_bd_link_disk_holder
   __tracepoint_android_vh_binder_restore_priority
   __tracepoint_android_vh_binder_wait_for_work
   __tracepoint_android_vh_build_skb_around
@@ -184,6 +189,7 @@
   __tracepoint_tcp_retransmit_skb
   __tracepoint_workqueue_execute_end
   __tracepoint_workqueue_execute_start
+  __tracepoint_sys_exit
   ucsi_send_command
   unlock_buffer
   __wait_on_buffer
