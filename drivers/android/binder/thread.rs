@@ -428,6 +428,11 @@ pub(crate) const THREAD_LAYOUT: rb_thread_layout = rb_thread_layout {
     arc_offset: Arc::<Thread>::DATA_OFFSET,
     process: offset_of!(Thread, process),
     id: offset_of!(Thread, id),
+    task: offset_of!(Thread, task),
+    __kabi_reserved_backport0: 0,
+    __kabi_reserved_backport1: 0,
+    __kabi_reserved_backport2: 0,
+    __kabi_reserved_backport3: 0,
 };
 
 /// This represents a thread that's used with binder.
@@ -755,11 +760,13 @@ impl Thread {
         prio_state.state = PriorityState::Set;
     }
 
-    pub(crate) fn set_priority(&self, desired: &BinderPriority, _t: &Transaction) {
+    pub(crate) fn set_priority(&self, desired: &BinderPriority, t: &Transaction) {
         self.do_set_priority(desired, true);
+        crate::trace::vh_set_priority(t, &self.task);
     }
 
     pub(crate) fn restore_priority(&self, desired: &BinderPriority) {
+        crate::trace::vh_restore_priority(&self.task);
         self.do_set_priority(desired, false);
     }
 
