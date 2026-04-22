@@ -41,6 +41,11 @@
 #undef CREATE_TRACE_POINTS
 #include <trace/hooks/mm.h>
 
+EXPORT_TRACEPOINT_SYMBOL_GPL(cma_alloc_start);
+EXPORT_TRACEPOINT_SYMBOL_GPL(cma_alloc_finish);
+EXPORT_TRACEPOINT_SYMBOL_GPL(cma_alloc_busy_retry);
+EXPORT_TRACEPOINT_SYMBOL_GPL(cma_release);
+
 struct cma cma_areas[MAX_CMA_AREAS];
 unsigned int cma_area_count;
 
@@ -885,14 +890,14 @@ static int cma_range_alloc(struct cma *cma, struct cma_memrange *cmr,
 		 */
 		spin_unlock_irq(&cma->lock);
 
-		mutex_lock(&cma->alloc_mutex);
 		if (cma->gcma) {
-			gcma_alloc_range(pfn, pfn + count - 1);
+			gcma_alloc_range(pfn, pfn + count - 1, gfp);
 			ret = 0;
 		} else {
+			mutex_lock(&cma->alloc_mutex);
 			ret = alloc_contig_range(pfn, pfn + count, ACR_FLAGS_CMA, gfp);
+			mutex_unlock(&cma->alloc_mutex);
 		}
-		mutex_unlock(&cma->alloc_mutex);
 		if (!ret)
 			break;
 
@@ -916,11 +921,17 @@ struct page *__cma_alloc(struct cma *cma, unsigned long count,
 {
 	struct page *page = NULL;
 	int ret = -ENOMEM, r;
+	gfp_t gfp_allowed;
 	unsigned long i;
 	const char *name = cma ? cma->name : NULL;
 
-	if (WARN_ON_ONCE((gfp & GFP_KERNEL) == 0 ||
-		(gfp & ~(GFP_KERNEL|__GFP_NOWARN|__GFP_NORETRY)) != 0))
+	/*
+	 * GCMA allows GFP_ATOMIC, while CMA can only do GFP_KERNEL.
+	 * Both support optional flags NOWARN|NORETRY
+	 */
+	gfp_allowed = GFP_KERNEL | (cma->gcma ? GFP_ATOMIC : 0);
+	if (WARN_ON_ONCE((gfp & gfp_allowed) == 0 ||
+		(gfp & ~(gfp_allowed | __GFP_NOWARN | __GFP_NORETRY)) != 0))
 		return page;
 
 	if (!cma || !cma->count)
