@@ -727,11 +727,8 @@ static int __add_memory_block(struct memory_block *memory)
 	}
 	ret = xa_err(xa_store(&memory_blocks, memory->dev.id, memory,
 			      GFP_KERNEL));
-	if (ret) {
-		if (memory->altmap)
-			memory->altmap = NULL;
+	if (ret)
 		device_unregister(&memory->dev);
-	}
 
 	return ret;
 }
@@ -868,9 +865,6 @@ static void remove_memory_block(struct memory_block *memory)
 		list_del(&memory->group_next);
 		memory->group = NULL;
 	}
-
-	if (memory->altmap)
-		memory->altmap = NULL;
 
 	/* drop the ref. we got via find_memory_block() */
 	put_device(&memory->dev);
