@@ -172,6 +172,13 @@
   prep_new_page
   folio_isolate_lru
 
+
+# required by launch_boost driver
+  __traceiter_android_vh_filemap_read
+  __tracepoint_android_vh_filemap_read
+  __traceiter_android_vh_filemap_map_pages
+  __tracepoint_android_vh_filemap_map_pages
+
 # required by kmem_protect.ko
   __traceiter_android_vh_free_mod_mem
   __traceiter_android_vh_set_mod_perm_after_init
@@ -209,6 +216,8 @@
  __traceiter_android_vh_cma_release_bypass
  __tracepoint_android_vh_cma_alloc_end
  __traceiter_android_vh_cma_alloc_end
+ __tracepoint_android_vh_cma_alloc_bypass
+ __traceiter_android_vh_cma_alloc_bypass
 
 # required by mi clean page
  __traceiter_android_vh_folio_end_writeback
@@ -307,3 +316,7 @@
  __tracepoint_android_vh_mmput
  read_swap_cache_async
  vfs_fadvise
+
+# required by xiaomi binder
+__tracepoint_android_vh_binder_skip_set_priority
+__traceiter_android_vh_binder_skip_set_priority
