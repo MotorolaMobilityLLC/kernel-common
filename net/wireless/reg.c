@@ -1001,72 +1001,107 @@ static int query_regdb(const char *alpha2)
 	return -ENODATA;
 }
 
-static void regdb_fw_cb(const struct firmware *fw, void *context)
+MODULE_FIRMWARE("regulatory.db");
+
+/* Validate and store firmware image as regdb. Shared by direct and nowait paths. */
+static int regdb_load(const struct firmware *fw)
 {
-	int set_error = 0;
-	bool restore = true;
 	void *db;
 
-	if (!fw) {
-		pr_info("failed to load regulatory.db\n");
-		set_error = -ENODATA;
-	} else if (!valid_regdb(fw->data, fw->size)) {
-		pr_info("loaded regulatory.db is malformed or signature is missing/invalid\n");
-		set_error = -EINVAL;
+	pr_info("kkavita: regdb_load: size=%zu\n", fw->size);
+
+	if (!valid_regdb(fw->data, fw->size)) {
+		pr_err("kkavita: regdb_load: invalid signature\n");
+		return -EINVAL;
 	}
+
+	db = kmemdup(fw->data, fw->size, GFP_KERNEL);
+	if (!db)
+		return -ENOMEM;
+
+	regdb = db;
+	return 0;
+}
+
+/*
+ * Async callback for regulatory.db load triggered from wiphy_regulatory_register().
+ * Loads regdb and restores regulatory settings for all registered wiphys.
+ */
+static void regdb_fw_cb_restore(const struct firmware *fw, void *context)
+{
+	int err;
+
+	pr_info("kkavita: regdb_fw_cb_restore: fw=%s\n", fw ? "present" : "NULL");
 
 	rtnl_lock();
-	if (regdb && !IS_ERR(regdb)) {
-		/* negative case - a bug
-		 * positive case - can happen due to race in case of multiple cb's in
-		 * queue, due to usage of asynchronous callback
-		 *
-		 * Either case, just restore and free new db.
-		 */
-	} else if (set_error) {
-		regdb = ERR_PTR(set_error);
-	} else if (fw) {
-		db = kmemdup(fw->data, fw->size, GFP_KERNEL);
-		if (db) {
-			regdb = db;
-			restore = context && query_regdb(context);
-		} else {
-			restore = true;
-		}
+
+	/* Skip if a concurrent wiphy registration already loaded the db. */
+	if (regdb && !IS_ERR(regdb))
+		goto out_unlock;
+
+	if (!fw) {
+		pr_err("kkavita: regdb_fw_cb_restore: full-device search failed\n");
+		regdb = ERR_PTR(-ENODATA);
+		goto out_unlock;
 	}
 
-	if (restore)
-		restore_regulatory_settings(true, false);
+	err = regdb_load(fw);
+	if (err) {
+		pr_err("kkavita: regdb_fw_cb_restore: regdb_load failed, err=%d\n", err);
+		regdb = ERR_PTR(err);
+		goto out_unlock;
+	}
 
+	pr_info("kkavita: regdb_fw_cb_restore: load succeeded\n");
+	restore_regulatory_settings(true, false);
+
+out_unlock:
 	rtnl_unlock();
-
-	kfree(context);
-
 	release_firmware(fw);
 }
 
-MODULE_FIRMWARE("regulatory.db");
-
 static int query_regdb_file(const char *alpha2)
 {
+	const struct firmware *fw;
 	int err;
 
 	ASSERT_RTNL();
 
-	if (regdb)
+	/* Already successfully loaded — just query it. */
+	if (regdb && !IS_ERR(regdb))
 		return query_regdb(alpha2);
 
-	alpha2 = kmemdup(alpha2, 2, GFP_KERNEL);
-	if (!alpha2)
-		return -ENOMEM;
+	if (IS_ERR(regdb) && PTR_ERR(regdb) != -ENODATA) {
+		pr_info("kkavita: query_regdb_file: skipping, state=%ld\n",
+			PTR_ERR(regdb));
+		return PTR_ERR(regdb);
+	}
 
-	err = request_firmware_nowait(THIS_MODULE, true, "regulatory.db",
-				      &reg_fdev->dev, GFP_KERNEL,
-				      (void *)alpha2, regdb_fw_cb);
-	if (err)
-		kfree(alpha2);
+	/*
+	 * Try standard firmware paths synchronously. On -ENOENT regdb stays
+	 * as-is so wiphy_regulatory_register() can trigger a full-device
+	 * search when the next wiphy registers.
+	 */
+	err = request_firmware_direct(&fw, "regulatory.db", &reg_fdev->dev);
+	if (err) {
+		if (err == -ENOENT)
+			pr_info("kkavita: query_regdb_file: not in standard paths, defer to full-device search\n");
+		else {
+			pr_err("kkavita: query_regdb_file: request_firmware_direct failed, err=%d\n", err);
+			regdb = ERR_PTR(err);
+		}
+		return err;
+	}
 
-	return err;
+	pr_info("kkavita: query_regdb_file: direct load succeeded\n");
+	err = regdb_load(fw);
+	release_firmware(fw);
+	if (err) {
+		regdb = ERR_PTR(err);
+		return err;
+	}
+
+	return query_regdb(alpha2);
 }
 
 int reg_reload_regdb(void)
@@ -4086,6 +4121,9 @@ void wiphy_regulatory_register(struct wiphy *wiphy)
 {
 	struct regulatory_request *lr = get_last_request();
 
+	pr_info("kkavita: wiphy_regulatory_register enter, wiphy=%s flags=0x%x\n",
+		wiphy_name(wiphy), wiphy->regulatory_flags);
+
 	/* self-managed devices ignore beacon hints and country IE */
 	if (wiphy->regulatory_flags & REGULATORY_WIPHY_SELF_MANAGED) {
 		wiphy->regulatory_flags |= REGULATORY_DISABLE_BEACON_HINTS |
@@ -4098,6 +4136,27 @@ void wiphy_regulatory_register(struct wiphy *wiphy)
 		 */
 		if (lr->initiator == NL80211_REGDOM_SET_BY_USER)
 			reg_call_notifier(wiphy, lr);
+
+		pr_info("kkavita: wiphy=%s self-managed\n", wiphy_name(wiphy));
+	} else if (!regdb ||
+		   (IS_ERR(regdb) && (PTR_ERR(regdb) == -ENOENT ||
+				      PTR_ERR(regdb) == -ENODATA))) {
+		/*
+		 * Trigger full-device udev search for regulatory.db.
+		 * Covers NULL (never tried), -ENOENT (not in standard paths),
+		 * and -ENODATA (async fw=NULL, file may now be reachable).
+		 * -EINPROGRESS prevents duplicate requests while in flight.
+		 */
+		pr_info("kkavita: wiphy_regulatory_register: triggering full-device search, regdb=%ld\n",
+			 IS_ERR(regdb) ? PTR_ERR(regdb) : 0);
+		regdb = ERR_PTR(-EINPROGRESS);
+		if (firmware_request_nowait_nowarn(THIS_MODULE,
+						   "regulatory.db",
+						   &reg_fdev->dev, GFP_KERNEL,
+						   NULL, regdb_fw_cb_restore)) {
+			pr_err("kkavita: wiphy_regulatory_register: firmware_request_nowait_nowarn failed\n");
+			regdb = ERR_PTR(-ENOENT);
+		}
 	}
 
 	if (!reg_dev_ignore_cell_hint(wiphy))
@@ -4106,6 +4165,9 @@ void wiphy_regulatory_register(struct wiphy *wiphy)
 	wiphy_update_regulatory(wiphy, lr->initiator);
 	wiphy_all_share_dfs_chan_state(wiphy);
 	reg_process_self_managed_hints();
+
+	pr_info("kkavita: wiphy_regulatory_register exit, wiphy=%s\n",
+		wiphy_name(wiphy));
 }
 
 void wiphy_regulatory_deregister(struct wiphy *wiphy)
