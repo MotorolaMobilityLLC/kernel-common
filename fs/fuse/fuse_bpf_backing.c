@@ -1534,9 +1534,6 @@ int fuse_mkdir_backing(
 					backing_path.dentry, mode);
 	if (IS_ERR(backing_path.dentry)) {
 		err = PTR_ERR(backing_path.dentry);
-		pr_warn_ratelimited("fuse: %s: vfs_mkdir err=%d, dentry cleared (double-dput)\n",
-				    __func__, err);
-		backing_path.dentry = NULL;  // Safe - vfs_mkdir already did dput!
 		goto out;
 	}
 	if (d_really_is_negative(backing_path.dentry) ||
