@@ -218,6 +218,19 @@
  __traceiter_android_vh_cma_alloc_end
  __tracepoint_android_vh_cma_alloc_bypass
  __traceiter_android_vh_cma_alloc_bypass
+ __traceiter_android_vh_cma_alloc_lat_start
+ __tracepoint_android_vh_cma_alloc_lat_start
+ __traceiter_android_vh_cma_alloc_lat_end
+ __tracepoint_android_vh_cma_alloc_lat_end
+ __traceiter_android_vh_dma_heap_buffer_alloc_lat_start
+ __tracepoint_android_vh_dma_heap_buffer_alloc_lat_start
+ __traceiter_android_vh_dma_heap_buffer_alloc_lat_end
+ __tracepoint_android_vh_dma_heap_buffer_alloc_lat_end
+ __tracepoint_android_vh_mm_direct_reclaim_start
+ __traceiter_android_vh_mm_direct_reclaim_start
+ __tracepoint_android_vh_mm_direct_reclaim_end
+ __traceiter_android_vh_mm_direct_reclaim_end
+ try_to_free_pages
 
 # required by mi clean page
  __traceiter_android_vh_folio_end_writeback
@@ -310,6 +323,8 @@
  dev_pm_opp_find_freq_ceil_indexed
  __tracepoint_android_rvh_ufs_complete_init
  __traceiter_android_rvh_ufs_complete_init
+ blk_mq_freeze_queue_nomemsave
+ blk_mq_unfreeze_queue_nomemrestore
 
 # required by pte preread
  __traceiter_android_vh_mmput
