@@ -6945,7 +6945,28 @@ void calculate_min_free_kbytes(void)
 	lowmem_kbytes = nr_free_buffer_pages() * (PAGE_SIZE >> 10);
 	new_min_free_kbytes = int_sqrt(lowmem_kbytes * 16);
 
+	/*
+	 * If the user has explicitly set min_free_kbytes via sysctl
+	 * (user_min_free_kbytes >= 0), always honour that value and do
+	 * not let the sqrt-based floor override it.  This matters on
+	 * systems that hotplug memory (e.g. virtio_mem): every call to
+	 * init_per_zone_wmark_min() from online_pages() / offline_pages()
+	 * re-runs this function, and the old condition
+	 * (new_mfk > user_min_free_kbytes) was always true when the sqrt
+	 * floor exceeds the user value, silently undoing the user setting
+	 * on every hotplug event.
+	 *
+	 * user_min_free_kbytes == -1 means "never set by user"; only then
+	 * should the kernel apply the sqrt floor automatically.
+	 *
+	 * This change is applied only when CONFIG_QCOM_VM_HONOUR_USER_WATERMARK
+	 * is enabled.
+	 */
+#ifdef CONFIG_QCOM_VM_HONOUR_USER_WATERMARK
+	if (user_min_free_kbytes < 0)
+#else
 	if (new_min_free_kbytes > user_min_free_kbytes)
+#endif
 		min_free_kbytes = clamp(new_min_free_kbytes, 128, 262144);
 	else
 		pr_warn("min_free_kbytes is not updated to %d because user defined value %d is preferred\n",
