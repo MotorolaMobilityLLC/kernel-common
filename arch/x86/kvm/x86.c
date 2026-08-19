@@ -711,13 +711,13 @@ int kvm_set_user_return_msr(unsigned slot, u64 value, u64 mask)
 }
 EXPORT_SYMBOL_FOR_KVM_INTERNAL(kvm_set_user_return_msr);
 
-#ifndef __PKVM_HYP__
 u64 kvm_get_user_return_msr(unsigned int slot)
 {
 	return this_cpu_ptr(user_return_msrs)->values[slot].curr;
 }
 EXPORT_SYMBOL_FOR_KVM_INTERNAL(kvm_get_user_return_msr);
 
+#ifndef __PKVM_HYP__
 static void drop_user_return_notifiers(void)
 {
 	struct kvm_user_return_msrs *msrs = this_cpu_ptr(user_return_msrs);
@@ -10735,8 +10735,9 @@ static int kvm_pkvm_hypercall(struct kvm_vcpu *vcpu)
 		break;
 	}
 	case PKVM_GHC_SHARE_MEM:
+	case PKVM_GHC_UNSHARE_MEM:
 		/*
-		 * The only case when pKVM forwards this hypercall to the host
+		 * The only case when pKVM forwards these hypercalls to the host
 		 * is when it asks the host to refill the memcache with the
 		 * needed amount of pages.
 		 */
@@ -15048,6 +15049,9 @@ int pkvm_vcpu_enter_guest(struct kvm_vcpu *vcpu, bool force_immediate_exit,
 
 	vcpu->arch.last_vmentry_cpu = vcpu->cpu;
 
+	/* Snapshot host PKRU on every entry to prevent host-tampering bypasses */
+	vcpu->arch.host_pkru = read_pkru();
+
 	kvm_load_guest_fpu(vcpu);
 
 	/* Save the host debug registers */
@@ -15102,15 +15106,14 @@ int pkvm_emulate_hypercall(struct kvm_vcpu *vcpu)
 
 	switch (nr) {
 	case PKVM_GHC_SHARE_MEM:
+	case PKVM_GHC_UNSHARE_MEM:
 		pkvm_guest_mmu_refill_memcache(pkvm_vcpu);
 
-		/*
-		 * May need to allocate additional pages for guest page table
-		 * in order to split a huge mapping into smaller ones. Assume
-		 * the worst case.
-		 */
-		min_pages = __pkvm_pgtable_max_pages(a1 >> PAGE_SHIFT);
-		if (vcpu->arch.pkvm.guest_mmu_memcache.count < min_pages) {
+		if (nr == PKVM_GHC_SHARE_MEM)
+			ret = pkvm_guest_share_host(vcpu, a0, a1, &min_pages);
+		else
+			ret = pkvm_guest_unshare_host(vcpu, a0, a1, &min_pages);
+		if (ret == -E2BIG) {
 			/*
 			 * If not enough pages in the memcache, forward request
 			 * to the host for refilling the memcache with the needed
@@ -15120,11 +15123,6 @@ int pkvm_emulate_hypercall(struct kvm_vcpu *vcpu)
 			pkvm_vcpu->shared_vcpu->arch.pkvm.req_param = min_pages;
 			return 0;
 		}
-
-		ret = pkvm_guest_share_host(vcpu, a0, a1);
-		break;
-	case PKVM_GHC_UNSHARE_MEM:
-		ret = pkvm_guest_unshare_host(vcpu, a0, a1);
 		break;
 	case PKVM_GHC_IOREAD:
 	case PKVM_GHC_IOWRITE:
